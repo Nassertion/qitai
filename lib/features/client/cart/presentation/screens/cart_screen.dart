@@ -352,7 +352,7 @@ class _CartSubtotalBar extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    '...اذهب للدفع',
+                    'اذهب للدفع',
                     style: AppTextStyles.boldBody.copyWith(
                       color: AppColors.whiteText,
                     ),
