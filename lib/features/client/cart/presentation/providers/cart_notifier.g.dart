@@ -81,7 +81,7 @@ final class CartNotifierProvider
   CartNotifier create() => CartNotifier();
 }
 
-String _$cartNotifierHash() => r'c8153d0cec6500d748e789fd4c8ee55407778622';
+String _$cartNotifierHash() => r'e97eab8b5bb0432db85e0b53b05ac5c66f4fd7dc';
 
 abstract class _$CartNotifier extends $AsyncNotifier<List<LocalCartItem>> {
   FutureOr<List<LocalCartItem>> build();
