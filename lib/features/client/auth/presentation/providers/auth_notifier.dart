@@ -1,6 +1,6 @@
-
 import 'package:qitai/core/errors/app_exception.dart';
 import 'package:qitai/core/network/auth_session_events.dart';
+import 'package:qitai/features/client/cart/presentation/providers/remote_cart_notifier.dart';
 import 'package:qitai/features/client/user/account/presentation/providers/current_user_notifier.dart';
 import 'package:qitai/features/client/user/cars/presentation/providers/user_car_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -18,13 +18,9 @@ class Auth extends _$Auth {
   AuthState build() {
     final sessionEvents = ref.read(authSessionEventsProvider);
 
-    sessionEvents.registerSessionExpiredHandler(
-      _handleUnauthorized,
-    );
+    sessionEvents.registerSessionExpiredHandler(_handleUnauthorized);
 
-    ref.onDispose(
-      sessionEvents.unregisterSessionExpiredHandler,
-    );
+    ref.onDispose(sessionEvents.unregisterSessionExpiredHandler);
 
     return const AuthInitial();
   }
@@ -41,6 +37,11 @@ class Auth extends _$Auth {
     ref.invalidate(userCarsProvider);
   }
 
+  void _invalidateCartCache() {
+    ref.invalidate(remoteCartProvider(false));
+    ref.invalidate(remoteCartProvider(true));
+  }
+
   Future<void> initialize() async {
     final version = _newSessionOperation();
     final repository = ref.read(authRepositoryProvider);
@@ -52,7 +53,9 @@ class Auth extends _$Auth {
     if (!isAuthenticated) {
       ref.read(currentUserProvider.notifier).clearUser();
       _clearUserCarsCache();
+
       state = const Unauthenticated();
+      _invalidateCartCache();
       return;
     }
 
@@ -65,6 +68,7 @@ class Auth extends _$Auth {
       _clearUserCarsCache();
 
       state = const Authenticated();
+      _invalidateCartCache();
     } on AppException catch (e) {
       if (!_isCurrentSessionOperation(version)) return;
 
@@ -77,16 +81,19 @@ class Auth extends _$Auth {
         _clearUserCarsCache();
 
         state = const Unauthenticated();
+        _invalidateCartCache();
         return;
       }
 
       _clearUserCarsCache();
       state = const Authenticated();
+      _invalidateCartCache();
     } catch (_) {
       if (!_isCurrentSessionOperation(version)) return;
 
       _clearUserCarsCache();
       state = const Authenticated();
+      _invalidateCartCache();
     }
   }
 
@@ -101,6 +108,7 @@ class Auth extends _$Auth {
         _clearUserCarsCache();
 
         state = const Unauthenticated();
+        _invalidateCartCache();
       }
     }
   }
@@ -111,25 +119,19 @@ class Auth extends _$Auth {
     return sendOtp(phone);
   }
 
-  Future<void> verifyOtp({
-    required String phone,
-    required String code,
-  }) async {
+  Future<void> verifyOtp({required String phone, required String code}) async {
     final version = _newSessionOperation();
     final verifyOtp = ref.read(verifyOtpProvider);
 
-    final session = await verifyOtp(
-      phone: phone,
-      code: code,
-    );
+    final session = await verifyOtp(phone: phone, code: code);
 
     if (!_isCurrentSessionOperation(version)) return;
 
     ref.read(currentUserProvider.notifier).setUser(session.user);
-
     _clearUserCarsCache();
 
     state = const Authenticated();
+    _invalidateCartCache();
   }
 
   Future<void> logout() async {
@@ -142,10 +144,10 @@ class Auth extends _$Auth {
     } finally {
       if (_isCurrentSessionOperation(version)) {
         ref.read(currentUserProvider.notifier).clearUser();
-
         _clearUserCarsCache();
 
         state = const Unauthenticated();
+        _invalidateCartCache();
       }
     }
   }
