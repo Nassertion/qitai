@@ -1,5 +1,8 @@
+
+import 'package:flutter/foundation.dart';
 import 'package:qitai/core/errors/app_exception.dart';
 import 'package:qitai/core/network/auth_session_events.dart';
+import 'package:qitai/features/client/cart/presentation/providers/cart_repository_provider.dart';
 import 'package:qitai/features/client/cart/presentation/providers/remote_cart_notifier.dart';
 import 'package:qitai/features/client/user/account/presentation/providers/current_user_notifier.dart';
 import 'package:qitai/features/client/user/cars/presentation/providers/user_car_provider.dart';
@@ -18,9 +21,13 @@ class Auth extends _$Auth {
   AuthState build() {
     final sessionEvents = ref.read(authSessionEventsProvider);
 
-    sessionEvents.registerSessionExpiredHandler(_handleUnauthorized);
+    sessionEvents.registerSessionExpiredHandler(
+      _handleUnauthorized,
+    );
 
-    ref.onDispose(sessionEvents.unregisterSessionExpiredHandler);
+    ref.onDispose(
+      sessionEvents.unregisterSessionExpiredHandler,
+    );
 
     return const AuthInitial();
   }
@@ -40,6 +47,17 @@ class Auth extends _$Auth {
   void _invalidateCartCache() {
     ref.invalidate(remoteCartProvider(false));
     ref.invalidate(remoteCartProvider(true));
+  }
+
+  Future<void> _rotateGuestTokenAfterLogin() async {
+    try {
+      await ref.read(guestTokenStorageProvider).rotateToken();
+    } catch (error, stackTrace) {
+      if (kDebugMode) {
+        debugPrint('Failed to rotate guest token: $error');
+        debugPrintStack(stackTrace: stackTrace);
+      }
+    }
   }
 
   Future<void> initialize() async {
@@ -114,20 +132,31 @@ class Auth extends _$Auth {
   }
 
   Future<void> sendOtp(String phone) {
-    final sendOtp = ref.read(sendOtpProvider);
-
-    return sendOtp(phone);
+    return ref.read(sendOtpProvider)(phone);
   }
 
-  Future<void> verifyOtp({required String phone, required String code}) async {
+  Future<void> verifyOtp({
+    required String phone,
+    required String code,
+  }) async {
     final version = _newSessionOperation();
-    final verifyOtp = ref.read(verifyOtpProvider);
 
-    final session = await verifyOtp(phone: phone, code: code);
+    final session = await ref.read(verifyOtpProvider)(
+      phone: phone,
+      code: code,
+    );
 
     if (!_isCurrentSessionOperation(version)) return;
 
-    ref.read(currentUserProvider.notifier).setUser(session.user);
+    // The backend has accepted the OTP and guest token.
+    await _rotateGuestTokenAfterLogin();
+
+    if (!_isCurrentSessionOperation(version)) return;
+
+    ref.read(currentUserProvider.notifier).setUser(
+      session.user,
+    );
+
     _clearUserCarsCache();
 
     state = const Authenticated();
@@ -138,9 +167,7 @@ class Auth extends _$Auth {
     final version = _newSessionOperation();
 
     try {
-      final logout = ref.read(logoutProvider);
-
-      await logout();
+      await ref.read(logoutProvider)();
     } finally {
       if (_isCurrentSessionOperation(version)) {
         ref.read(currentUserProvider.notifier).clearUser();

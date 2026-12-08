@@ -152,10 +152,27 @@ void main() {
       expect(repository.lastProductId, 3);
       expect(repository.lastQuantity, 1);
       expect(repository.lastAuthentication, false);
-
       expect(cart.itemsCount, 1);
       expect(cart.subtotal, 120);
       expect(cart.items.first.productId, 3);
+    });
+
+    test('addItem works without an active listener', () async {
+      await container
+          .read(remoteCartProvider(false).notifier)
+          .addItem(
+            productId: 3,
+            quantity: 1,
+          );
+
+      final cart = container.read(
+        remoteCartProvider(false),
+      ).requireValue;
+
+      expect(repository.getCalls, 1);
+      expect(repository.addCalls, 1);
+      expect(cart.itemsCount, 1);
+      expect(cart.subtotal, 120);
     });
 
     test('failed add preserves previous cart', () async {

@@ -22,26 +22,66 @@ class GuestTokenStorage {
 
   Future<String> _loadOrCreate() async {
     try {
-      final existingToken = await _preferences.getString(_storageKey);
+      final existingToken =
+          await _preferences.getString(_storageKey);
 
       if (existingToken != null && existingToken.isNotEmpty) {
         return existingToken;
       }
 
-      final newToken = _tokenGenerator();
-
-      if (newToken.isEmpty) {
-        throw StateError('Guest token cannot be empty.');
-      }
-
+      final newToken = _generateToken();
       await _preferences.setString(_storageKey, newToken);
 
       return newToken;
     } catch (_) {
-      // Allow a later request to retry if storage fails.
       _tokenFuture = null;
       rethrow;
     }
+  }
+
+  Future<String> rotateToken() {
+    final previousOperation = _tokenFuture;
+
+    final operation = _rotateAfter(previousOperation);
+    _tokenFuture = operation;
+
+    return operation;
+  }
+
+  Future<String> _rotateAfter(
+    Future<String>? previousOperation,
+  ) async {
+    try {
+      if (previousOperation != null) {
+        try {
+          await previousOperation;
+        } catch (_) {
+          // Retry rotation even if a previous read failed.
+        }
+      }
+
+      final newToken = _generateToken();
+
+      await _preferences.setString(
+        _storageKey,
+        newToken,
+      );
+
+      return newToken;
+    } catch (_) {
+      _tokenFuture = null;
+      rethrow;
+    }
+  }
+
+  String _generateToken() {
+    final token = _tokenGenerator();
+
+    if (token.isEmpty) {
+      throw StateError('Guest token cannot be empty.');
+    }
+
+    return token;
   }
 
   static String _generateUuidV4() {
@@ -52,10 +92,7 @@ class GuestTokenStorage {
       (_) => random.nextInt(256),
     );
 
-    // UUID version 4.
     bytes[6] = (bytes[6] & 0x0f) | 0x40;
-
-    // RFC 4122 UUID variant.
     bytes[8] = (bytes[8] & 0x3f) | 0x80;
 
     final hex = bytes

@@ -5,7 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'remote_cart_notifier.g.dart';
 
-@riverpod
+@Riverpod(keepAlive: true)
 class RemoteCart extends _$RemoteCart {
   Future<void> _pendingMutation = Future.value();
 
@@ -21,7 +21,7 @@ class RemoteCart extends _$RemoteCart {
     required int quantity,
   }) {
     final operation = _pendingMutation.then((_) async {
-      // Finish the initial cart load before applying mutations.
+      // Complete the initial load first.
       await future;
 
       if (!ref.mounted) return;
@@ -39,8 +39,9 @@ class RemoteCart extends _$RemoteCart {
       state = AsyncData(updatedCart);
     });
 
-    // Keep the queue usable if one operation fails.
-    _pendingMutation = operation.catchError((Object _) {});
+    _pendingMutation = operation.catchError((Object _) {
+      // Allow subsequent mutations after a failure.
+    });
 
     return operation;
   }

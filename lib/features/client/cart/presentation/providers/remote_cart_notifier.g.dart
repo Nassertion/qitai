@@ -20,7 +20,7 @@ final class RemoteCartProvider
   }) : super(
          retry: null,
          name: r'remoteCartProvider',
-         isAutoDispose: true,
+         isAutoDispose: false,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
@@ -50,7 +50,7 @@ final class RemoteCartProvider
   }
 }
 
-String _$remoteCartHash() => r'ded46a6f0d952b8eb776ce4906fd3ce0c68fee8d';
+String _$remoteCartHash() => r'2d48380970a6a51b409490975659f52560d82602';
 
 final class RemoteCartFamily extends $Family
     with
@@ -67,7 +67,7 @@ final class RemoteCartFamily extends $Family
         name: r'remoteCartProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
-        isAutoDispose: true,
+        isAutoDispose: false,
       );
 
   RemoteCartProvider call(bool isAuthenticated) =>
