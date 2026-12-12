@@ -109,9 +109,7 @@ void main() {
             id: 2,
             phone: '0552222222',
             role: 'user',
-            isActive: true,
             name: 'User 8MGJ',
-            email: null,
             createdAt: DateTime.parse(
               '2026-09-19T16:34:08.000000Z',
             ),

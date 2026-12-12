@@ -106,9 +106,7 @@ void main() {
       id: id,
       phone: '0552222222',
       role: 'user',
-      isActive: true,
       name: 'User $id',
-      email: null,
     );
   }
 

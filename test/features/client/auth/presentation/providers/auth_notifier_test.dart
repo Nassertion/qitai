@@ -49,9 +49,7 @@ void main() {
     id: 2,
     phone: '0552222222',
     role: 'user',
-    isActive: true,
     name: 'User 8MGJ',
-    email: null,
   );
 
   final session = AuthSession(accessToken: 'test_token', user: user);

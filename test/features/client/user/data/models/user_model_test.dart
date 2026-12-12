@@ -20,17 +20,9 @@ void main() {
       expect(result.id, 2);
       expect(result.phone, '0552222222');
       expect(result.role, 'user');
-      expect(result.isActive, true);
       expect(result.name, 'User 8MGJ');
-      expect(
-        result.createdAt,
-        DateTime.parse('2026-09-19T16:34:08.000000Z'),
-      );
-      expect(
-        result.updatedAt,
-        DateTime.parse('2026-09-19T16:34:08.000000Z'),
-      );
-      expect(result.email, isNull);
+      expect(result.createdAt, DateTime.parse('2026-09-19T16:34:08.000000Z'));
+      expect(result.updatedAt, DateTime.parse('2026-09-19T16:34:08.000000Z'));
     });
 
     test('should allow nullable date and email fields', () {
@@ -49,7 +41,6 @@ void main() {
 
       expect(result.createdAt, isNull);
       expect(result.updatedAt, isNull);
-      expect(result.email, isNull);
     });
   });
 }
