@@ -24,7 +24,7 @@ class UserCarModel {
   });
 
   factory UserCarModel.fromJson(Map<String, dynamic> json) {
-    final vehicleJson = json['vehicle'];
+    final nestedVehicle = json['vehicle'];
 
     return UserCarModel(
       id: json['id'] as int,
@@ -40,8 +40,8 @@ class UserCarModel {
       updatedAt: json['updated_at'] != null
           ? DateTime.parse(json['updated_at'] as String)
           : null,
-      vehicle: vehicleJson is Map<String, dynamic>
-          ? UserCarVehicleModel.fromJson(vehicleJson)
+      vehicle: nestedVehicle is Map<String, dynamic>
+          ? UserCarVehicleModel.fromJson(nestedVehicle)
           : UserCarVehicleModel.fromCarJson(json),
     );
   }

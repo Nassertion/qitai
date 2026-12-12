@@ -45,11 +45,7 @@ class HomeCarItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final carName = car.nickname?.trim().isNotEmpty == true
-        ? car.nickname!.trim()
-        : '${car.vehicle.brandId} - '
-              '${car.vehicle.modelId} - '
-              '${car.vehicle.yearId}';
+    final carName = car.displayName;
 
     return InkWell(
       onTap: car.isDefault ? null : onTap,

@@ -4,9 +4,16 @@ import 'package:qitai/features/client/user/cars/domain/entities/user_car_vehicle
 
 class UserCarVehicleModel {
   final int? id;
+
   final int brandId;
+  final String? brandName;
+
   final int modelId;
+  final String? modelName;
+
   final int yearId;
+  final int? year;
+
   final String vin;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -15,23 +22,31 @@ class UserCarVehicleModel {
   const UserCarVehicleModel({
     required this.id,
     required this.brandId,
+    this.brandName,
     required this.modelId,
+    this.modelName,
     required this.yearId,
+    this.year,
     required this.vin,
     required this.createdAt,
     required this.updatedAt,
     required this.attributes,
   });
 
-  // Legacy response containing a nested vehicle object.
+  // Supports the previous nested vehicle response.
   factory UserCarVehicleModel.fromJson(
     Map<String, dynamic> json,
   ) {
     return UserCarVehicleModel(
       id: json['id'] as int?,
       brandId: json['brand_id'] as int,
+      brandName: json['brand_name'] as String?,
       modelId: json['model_id'] as int,
+      modelName: json['model_name'] as String?,
       yearId: json['year_id'] as int,
+      year: json['year'] is int
+          ? json['year'] as int
+          : null,
       vin: json['vin'] as String,
       createdAt: _parseDate(json['created_at']),
       updatedAt: _parseDate(json['updated_at']),
@@ -39,20 +54,23 @@ class UserCarVehicleModel {
     );
   }
 
-  // Current GET /my-cars response.
+  // Supports the current GET /my-cars response.
   factory UserCarVehicleModel.fromCarJson(
     Map<String, dynamic> json,
   ) {
     final brand = json['brand'] as Map<String, dynamic>;
     final model = json['model'] as Map<String, dynamic>;
-    final year = json['year'] as Map<String, dynamic>;
+    final yearData = json['year'] as Map<String, dynamic>;
 
     return UserCarVehicleModel(
-      // The new response does not provide a vehicle ID.
+      // Vehicle ID is not supplied by this response.
       id: null,
       brandId: brand['id'] as int,
+      brandName: brand['name'] as String?,
       modelId: model['id'] as int,
-      yearId: year['id'] as int,
+      modelName: model['name'] as String?,
+      yearId: yearData['id'] as int,
+      year: yearData['year'] as int?,
       vin: json['vin'] as String,
       createdAt: _parseDate(json['created_at']),
       updatedAt: _parseDate(json['updated_at']),
@@ -61,19 +79,14 @@ class UserCarVehicleModel {
   }
 
   static DateTime? _parseDate(dynamic value) {
-    if (value == null) {
-      return null;
-    }
-
+    if (value == null) return null;
     return DateTime.parse(value as String);
   }
 
   static List<UserCarAttributeModel> _parseAttributes(
     dynamic value,
   ) {
-    if (value == null) {
-      return [];
-    }
+    if (value == null) return [];
 
     if (value is List) {
       return value
@@ -86,18 +99,15 @@ class UserCarVehicleModel {
     }
 
     if (value is Map) {
-      // TEMPORARY:
-      // The backend currently returns key-value attributes
-      // instead of the legacy attribute objects.
-      // Do not invent missing attribute IDs or metadata.
-      // Attribute display is deferred until the API
-      // response contract is finalized.
+      // Temporary compatibility:
+      // The backend currently sends key-value attributes
+      // instead of the old attribute object structure.
+      // Do not invent attribute IDs.
       return [];
     }
 
     throw FormatException(
-      'Invalid user car attributes format: '
-      '${value.runtimeType}',
+      'Unsupported attributes type: ${value.runtimeType}',
     );
   }
 
@@ -105,14 +115,16 @@ class UserCarVehicleModel {
     return UserCarVehicle(
       id: id,
       brandId: brandId,
+      brandName: brandName,
       modelId: modelId,
+      modelName: modelName,
       yearId: yearId,
+      year: year,
       vin: vin,
       createdAt: createdAt,
       updatedAt: updatedAt,
-      attributes: attributes
-          .map((attribute) => attribute.toEntity())
-          .toList(),
+      attributes:
+          attributes.map((item) => item.toEntity()).toList(),
     );
   }
 }

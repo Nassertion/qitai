@@ -34,17 +34,7 @@ class UserCarCard extends StatelessWidget {
     return null;
   }
 
-  String get _title {
-    final nickname = car.nickname?.trim();
-
-    if (nickname != null && nickname.isNotEmpty) {
-      return nickname;
-    }
-
-    return '${car.vehicle.brandId} - '
-        '${car.vehicle.modelId} - '
-        '${car.vehicle.yearId}';
-  }
+String get _title => car.displayName;
 
   @override
   Widget build(BuildContext context) {

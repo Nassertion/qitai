@@ -28,18 +28,14 @@ class UserCarRemoteDataSource {
     return handleDioRequest(() async {
       final response = await dio.get('/my-cars');
 
-      final responseBody =
-          response.data as Map<String, dynamic>;
+      final body = response.data as Map<String, dynamic>;
+      final data = body['data'] as List<dynamic>;
 
-      final data = responseBody['data'] as List<dynamic>;
-
-      return data
-          .map(
-            (item) => UserCarModel.fromJson(
-              item as Map<String, dynamic>,
-            ),
-          )
-          .toList();
+      return data.map((item) {
+        return UserCarModel.fromJson(
+          item as Map<String, dynamic>,
+        );
+      }).toList();
     });
   }
 

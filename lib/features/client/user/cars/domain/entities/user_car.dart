@@ -21,4 +21,23 @@ class UserCar {
     required this.updatedAt,
     required this.vehicle,
   });
+
+  String get displayName {
+    final customName = nickname?.trim();
+
+    if (customName != null && customName.isNotEmpty) {
+      return customName;
+    }
+
+    final modelName = vehicle.modelName?.trim();
+    final year = vehicle.year;
+
+    if (modelName != null && modelName.isNotEmpty) {
+      return year == null
+          ? modelName
+          : '$modelName $year';
+    }
+
+    return year == null ? 'سيارتي' : 'سيارتي $year';
+  }
 }
