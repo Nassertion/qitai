@@ -89,6 +89,29 @@ void main() {
   });
 
   group('AuthRemoteDataSourceImpl', () {
+    test('sendOtp sends guest token in headers', () async {
+      await dataSource.sendOtp('0552222222');
+
+      expect(requests, hasLength(1));
+
+      final request = requests.single;
+
+      expect(request.method, 'POST');
+      expect(request.path, '/auth/send-otp');
+
+      expect(
+        request.headers['X-Guest-Token'],
+        guestToken,
+      );
+
+      expect(
+        request.data,
+        {'phone': '0552222222'},
+      );
+
+      expect(tokenGenerationCount, 1);
+    });
+
     test('verifyOtp sends guest token in headers', () async {
       final session = await dataSource.verifyOtp(
         phone: '0552222222',
@@ -119,6 +142,32 @@ void main() {
       expect(session.user.id, 2);
     });
 
+    test('sendOtp and verifyOtp reuse the same guest token', () async {
+      await dataSource.sendOtp('0552222222');
+
+      await dataSource.verifyOtp(
+        phone: '0552222222',
+        code: '123456',
+      );
+
+      expect(requests, hasLength(2));
+
+      expect(requests[0].path, '/auth/send-otp');
+      expect(requests[1].path, '/auth/verify-otp');
+
+      expect(
+        requests[0].headers['X-Guest-Token'],
+        guestToken,
+      );
+
+      expect(
+        requests[1].headers['X-Guest-Token'],
+        guestToken,
+      );
+
+      expect(tokenGenerationCount, 1);
+    });
+
     test('verifyOtp reuses existing guest token', () async {
       await dataSource.verifyOtp(
         phone: '0552222222',
@@ -145,17 +194,17 @@ void main() {
       expect(tokenGenerationCount, 1);
     });
 
-    test('sendOtp does not send guest token', () async {
+    test('sendOtp uses a previously stored token', () async {
+      await SharedPreferencesAsync().setString(
+        'cart_guest_token',
+        'previously-stored-token',
+      );
+
       await dataSource.sendOtp('0552222222');
 
-      expect(requests, hasLength(1));
-
-      final request = requests.single;
-
-      expect(request.path, '/auth/send-otp');
       expect(
-        request.headers.containsKey('X-Guest-Token'),
-        isFalse,
+        requests.single.headers['X-Guest-Token'],
+        'previously-stored-token',
       );
 
       expect(tokenGenerationCount, 0);

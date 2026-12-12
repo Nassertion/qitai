@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart';
 import 'package:qitai/core/network/handle_helper_dio.dart';
 import 'package:qitai/features/client/auth/data/models/auth_session_model.dart';
@@ -11,17 +10,17 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   final Dio dio;
   final GuestTokenStorage guestTokenStorage;
 
-  AuthRemoteDataSourceImpl(
-    this.dio, {
-    required this.guestTokenStorage,
-  });
+  AuthRemoteDataSourceImpl(this.dio, {required this.guestTokenStorage});
 
   @override
   Future<void> sendOtp(String phone) async {
     return handleDioRequest(() async {
+      final guestToken = await guestTokenStorage.getOrCreateToken();
+
       await dio.post(
         '/auth/send-otp',
         data: {'phone': phone},
+        options: Options(headers: {'X-Guest-Token': guestToken}),
       );
     });
   }
@@ -32,25 +31,15 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String code,
   }) async {
     return handleDioRequest(() async {
-      final guestToken =
-          await guestTokenStorage.getOrCreateToken();
+      final guestToken = await guestTokenStorage.getOrCreateToken();
 
       final response = await dio.post(
         '/auth/verify-otp',
-        data: {
-          'phone': phone,
-          'code': code,
-        },
-        options: Options(
-          headers: {
-            'X-Guest-Token': guestToken,
-          },
-        ),
+        data: {'phone': phone, 'code': code},
+        options: Options(headers: {'X-Guest-Token': guestToken}),
       );
 
-      return AuthSessionModel.fromJson(
-        response.data as Map<String, dynamic>,
-      );
+      return AuthSessionModel.fromJson(response.data as Map<String, dynamic>);
     });
   }
 
@@ -61,9 +50,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
       final data = response.data as Map<String, dynamic>;
 
-      return UserModel.fromJson(
-        data['user'] as Map<String, dynamic>,
-      );
+      return UserModel.fromJson(data['user'] as Map<String, dynamic>);
     });
   }
 
