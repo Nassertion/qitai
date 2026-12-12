@@ -1,9 +1,10 @@
+
 import 'user_car_vehicle.dart';
 
 class UserCar {
   final int id;
-  final int userId;
-  final int vehicleId;
+  final int? userId;
+  final int? vehicleId;
   final String? nickname;
   final bool isDefault;
   final DateTime? createdAt;

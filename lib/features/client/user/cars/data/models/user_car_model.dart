@@ -1,10 +1,11 @@
+
 import 'package:qitai/features/client/user/cars/data/models/user_car_vehicle_model.dart';
 import 'package:qitai/features/client/user/cars/domain/entities/user_car.dart';
 
 class UserCarModel {
   final int id;
-  final int userId;
-  final int vehicleId;
+  final int? userId;
+  final int? vehicleId;
   final String? nickname;
   final bool isDefault;
   final DateTime? createdAt;
@@ -23,22 +24,25 @@ class UserCarModel {
   });
 
   factory UserCarModel.fromJson(Map<String, dynamic> json) {
+    final vehicleJson = json['vehicle'];
+
     return UserCarModel(
       id: json['id'] as int,
-      userId: json['user_id'] as int,
-      vehicleId: json['vehicle_id'] as int,
+      userId: json['user_id'] as int?,
+      vehicleId: json['vehicle_id'] as int?,
       nickname: json['nickname'] as String?,
       isDefault:
-          json['is_default'] == true || json['is_default'] == 1,
+          json['is_default'] == true ||
+          json['is_default'] == 1,
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
           : null,
       updatedAt: json['updated_at'] != null
           ? DateTime.parse(json['updated_at'] as String)
           : null,
-      vehicle: UserCarVehicleModel.fromJson(
-        json['vehicle'] as Map<String, dynamic>,
-      ),
+      vehicle: vehicleJson is Map<String, dynamic>
+          ? UserCarVehicleModel.fromJson(vehicleJson)
+          : UserCarVehicleModel.fromCarJson(json),
     );
   }
 

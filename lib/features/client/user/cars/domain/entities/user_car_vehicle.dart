@@ -1,7 +1,8 @@
+
 import 'user_car_attribute.dart';
 
 class UserCarVehicle {
-  final int id;
+  final int? id;
   final int brandId;
   final int modelId;
   final int yearId;
