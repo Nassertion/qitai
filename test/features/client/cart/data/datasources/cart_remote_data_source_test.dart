@@ -101,17 +101,14 @@ void main() {
       expect(cart.items.first.productId, 3);
     });
 
-    test('GET does not add guest token for signed-in users',
+    test('GET sends guest token for signed-in users',
         () async {
       await dataSource.getCart(
         isAuthenticated: true,
       );
 
       expect(lastRequest.method, 'GET');
-      expect(
-        lastRequest.headers.containsKey('X-Guest-Token'),
-        isFalse,
-      );
+      expect(lastRequest.headers['X-Guest-Token'], guestToken);
     });
   });
 
@@ -145,7 +142,7 @@ void main() {
       expect(cart.items.first.stock, 25);
     });
 
-    test('POST does not add guest token for signed-in users',
+    test('POST sends guest token for signed-in users',
         () async {
       await dataSource.addItem(
         productId: 3,
@@ -153,10 +150,7 @@ void main() {
         isAuthenticated: true,
       );
 
-      expect(
-        lastRequest.headers.containsKey('X-Guest-Token'),
-        isFalse,
-      );
+      expect(lastRequest.headers['X-Guest-Token'], guestToken);
     });
 
     test('rejects invalid quantity before making a request',

@@ -72,10 +72,8 @@ class CartRemoteDataSource {
   Future<Map<String, String>> _buildHeaders({
     required bool isAuthenticated,
   }) async {
-    if (isAuthenticated) {
-      return {};
-    }
-
+    // The cart API requires a guest token for both guests and signed-in users.
+    // Authenticated requests also receive their Bearer token from AuthInterceptor.
     final guestToken =
         await _guestTokenStorage.getOrCreateToken();
 
