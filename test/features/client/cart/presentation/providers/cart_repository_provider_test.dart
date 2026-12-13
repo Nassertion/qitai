@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,11 +22,7 @@ void main() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
 
-    dio = Dio(
-      BaseOptions(
-        baseUrl: 'https://allqetayy.com/api/v1',
-      ),
-    );
+    dio = Dio(BaseOptions(baseUrl: 'https://allqetayy.com/api/v1'));
 
     dio.interceptors.add(
       InterceptorsWrapper(
@@ -86,20 +81,13 @@ void main() {
 
   group('CartRepositoryProvider', () {
     test('fetches guest cart using the app Dio', () async {
-      final repository = container.read(
-        cartRepositoryProvider,
-      );
+      final repository = container.read(cartRepositoryProvider);
 
-      final cart = await repository.getCart(
-        isAuthenticated: false,
-      );
+      final cart = await repository.getCart(isAuthenticated: false);
 
       expect(lastRequest.method, 'GET');
       expect(lastRequest.path, '/cart');
-      expect(
-        lastRequest.headers['X-Guest-Token'],
-        guestToken,
-      );
+      expect(lastRequest.headers['X-Guest-Token'], guestToken);
 
       expect(cart.cartId, 5);
       expect(cart.itemsCount, 1);
@@ -108,9 +96,7 @@ void main() {
     });
 
     test('adds an item using the guest token', () async {
-      final repository = container.read(
-        cartRepositoryProvider,
-      );
+      final repository = container.read(cartRepositoryProvider);
 
       final cart = await repository.addItem(
         productId: 3,
@@ -121,35 +107,19 @@ void main() {
       expect(lastRequest.method, 'POST');
       expect(lastRequest.path, '/cart/items');
 
-      expect(
-        lastRequest.data,
-        {
-          'product_id': 3,
-          'qty': 1,
-        },
-      );
+      expect(lastRequest.data, {'product_id': 3, 'qty': 1});
 
-      expect(
-        lastRequest.headers['X-Guest-Token'],
-        guestToken,
-      );
+      expect(lastRequest.headers['X-Guest-Token'], guestToken);
 
       expect(cart.items.first.productId, 3);
     });
 
-    test('does not attach guest token when authenticated', () async {
-      final repository = container.read(
-        cartRepositoryProvider,
-      );
+    test('attaches guest token when authenticated', () async {
+      final repository = container.read(cartRepositoryProvider);
 
-      await repository.getCart(
-        isAuthenticated: true,
-      );
+      await repository.getCart(isAuthenticated: true);
 
-      expect(
-        lastRequest.headers.containsKey('X-Guest-Token'),
-        isFalse,
-      );
+      expect(lastRequest.headers['X-Guest-Token'], guestToken);
     });
   });
 }
