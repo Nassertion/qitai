@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,65 +55,47 @@ class FakeAuthRepository implements AuthRepository {
 
 void main() {
   // # Initialize vs Logout Race Condition
-  test(
-    'Old initialize must not authenticate after logout',
-    () async {
-      // # Arrange
-      final repository = FakeAuthRepository();
+  test('Old initialize must not authenticate after logout', () async {
+    // # Arrange
+    final repository = FakeAuthRepository();
 
-      final container = ProviderContainer(
-        overrides: [
-          authRepositoryProvider.overrideWith(
-            (ref) => repository,
-          ),
-        ],
-      );
+    final container = ProviderContainer(
+      overrides: [authRepositoryProvider.overrideWith((ref) => repository)],
+    );
 
-      addTearDown(container.dispose);
+    addTearDown(container.dispose);
 
-      // # Keep Auth Provider Alive
-      final subscription = container.listen(
-        authProvider,
-        (_, _) {},
-      );
-      addTearDown(subscription.close);
+    // # Keep Auth Provider Alive
+    final subscription = container.listen(authProvider, (_, _) {});
+    addTearDown(subscription.close);
 
-      final notifier = container.read(
-        authProvider.notifier,
-      );
+    final notifier = container.read(authProvider.notifier);
 
-      // # Start Initialization
-      final initializeFuture = notifier.initialize();
+    // # Start Initialization
+    final initializeFuture = notifier.initialize();
 
-      // The session check is still pending.
-      expect(
-        container.read(authProvider),
-        isA<AuthInitial>(),
-      );
+    // The session check is still pending.
+    expect(container.read(authProvider), isA<AuthInitial>());
 
-      // # Logout Before Initialization Completes
-      await notifier.logout();
+    // # Logout Before Initialization Completes
+    await notifier.logout();
 
-      expect(repository.logoutCalls, 1);
+    expect(repository.logoutCalls, 1);
 
-      expect(
-        container.read(authProvider),
-        isA<Unauthenticated>(),
-      );
+    expect(container.read(authProvider), isA<Unauthenticated>());
 
-      // # Complete Old Session Check
-      repository.authCheck.complete(true);
+    // # Complete Old Session Check
+    repository.authCheck.complete(true);
 
-      await initializeFuture;
+    await initializeFuture;
 
-      // # Assert Logout State Is Preserved
-      expect(
-        container.read(authProvider),
-        isA<Unauthenticated>(),
-        reason:
-            'A stale initialization response must not '
-            'restore authentication after logout.',
-      );
-    },
-  );
+    // # Assert Logout State Is Preserved
+    expect(
+      container.read(authProvider),
+      isA<Unauthenticated>(),
+      reason:
+          'A stale initialization response must not '
+          'restore authentication after logout.',
+    );
+  });
 }
