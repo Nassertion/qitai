@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -8,8 +7,7 @@ import 'package:qitai/features/client/user/cars/domain/entities/user_car_attribu
 import 'package:qitai/features/client/user/cars/domain/repositories/user_car_repository.dart';
 import 'package:qitai/features/client/user/cars/presentation/providers/user_car_provider.dart';
 
-// # FAKE USER CAR REPOSITORY
-// يحاكي الباكند ويسجل عدد الاستدعاءات.
+// # Fake User Car Repository
 class FakeUserCarRepository implements UserCarRepository {
   int getCarsCalls = 0;
   int setDefaultCalls = 0;
@@ -21,8 +19,14 @@ class FakeUserCarRepository implements UserCarRepository {
     getCarsCalls++;
 
     return [
-      _createCar(1, isDefault: currentDefaultId == 1),
-      _createCar(2, isDefault: currentDefaultId == 2),
+      _createCar(
+        1,
+        isDefault: currentDefaultId == 1,
+      ),
+      _createCar(
+        2,
+        isDefault: currentDefaultId == 2,
+      ),
     ];
   }
 
@@ -31,7 +35,10 @@ class FakeUserCarRepository implements UserCarRepository {
     setDefaultCalls++;
     currentDefaultId = id;
 
-    return _createCar(id, isDefault: true);
+    return _createCar(
+      id,
+      isDefault: true,
+    );
   }
 
   @override
@@ -48,12 +55,27 @@ class FakeUserCarRepository implements UserCarRepository {
   }
 
   @override
+  Future<void> updateUserCar({
+    required int id,
+    required int brandId,
+    required int modelId,
+    required int yearId,
+    required String vin,
+    String? nickname,
+    required List<UserCarAttributeInput> attributes,
+  }) async {
+    throw UnimplementedError();
+  }
+
+  @override
   Future<void> deleteUserCar(int id) {
     throw UnimplementedError();
   }
 
-  // # TEST CAR DATA
-  UserCar _createCar(int id, {required bool isDefault}) {
+  UserCar _createCar(
+    int id, {
+    required bool isDefault,
+  }) {
     return UserCar(
       id: id,
       userId: 1,
@@ -80,7 +102,6 @@ void main() {
   test(
     'Changing default car updates the cars provider after refresh',
     () async {
-      // # ARRANGE
       final repository = FakeUserCarRepository();
 
       final container = ProviderContainer(
@@ -99,19 +120,19 @@ void main() {
       );
       addTearDown(subscription.close);
 
-      // # INITIAL CARS
       final initialCars = await container.read(
         userCarsProvider.future,
       );
 
       expect(
-        initialCars.singleWhere((car) => car.isDefault).id,
+        initialCars.singleWhere(
+          (car) => car.isDefault,
+        ).id,
         1,
       );
 
       expect(repository.getCarsCalls, 1);
 
-      // # CHANGE DEFAULT CAR
       final updatedCar = await container.read(
         setDefaultUserCarProvider,
       )(2);
@@ -121,16 +142,16 @@ void main() {
 
       expect(repository.setDefaultCalls, 1);
 
-      // # REFRESH USER CARS
       container.invalidate(userCarsProvider);
 
       final refreshedCars = await container.read(
         userCarsProvider.future,
       );
 
-      // # ASSERTIONS
       expect(
-        refreshedCars.singleWhere((car) => car.isDefault).id,
+        refreshedCars.singleWhere(
+          (car) => car.isDefault,
+        ).id,
         2,
       );
 

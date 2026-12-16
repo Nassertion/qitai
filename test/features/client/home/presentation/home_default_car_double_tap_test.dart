@@ -56,19 +56,29 @@ class FakeUserCarRepository implements UserCarRepository {
   }
 
   @override
+  Future<void> updateUserCar({
+    required int id,
+    required int brandId,
+    required int modelId,
+    required int yearId,
+    required String vin,
+    String? nickname,
+    required List<UserCarAttributeInput> attributes,
+  }) async {
+    throw UnimplementedError();
+  }
+
+  @override
   Future<void> deleteUserCar(int id) async {}
 }
 
 // # Test Products Notifier
-// يمنع جلب المنتجات من السيرفر أثناء اختبار الشاشة.
 class TestAllProductsNotifier extends AllProductsNotifier {
   @override
   AllProductsState build() => const AllProductsState();
 }
 
 // # Test Vehicle Notifier
-// يبدأ بسيارة افتراضية مطابقة للبيانات.
-// بهذا لا تحتاج الشاشة إلى استدعاء APIs السيارات.
 class TestVehicleNotifier extends VehicleNotifier {
   @override
   VehicleState build() {
@@ -81,7 +91,10 @@ class TestVehicleNotifier extends VehicleNotifier {
 }
 
 // # Test Data
-UserCar createTestCar(int id, {required bool isDefault}) {
+UserCar createTestCar(
+  int id, {
+  required bool isDefault,
+}) {
   return UserCar(
     id: id,
     userId: 1,
@@ -104,97 +117,103 @@ UserCar createTestCar(int id, {required bool isDefault}) {
 }
 
 void main() {
-  testWidgets('ClientHomeScreen prevents duplicate default car requests', (
-    tester,
-  ) async {
-    // # Arrange
-    final repository = FakeUserCarRepository();
+  testWidgets(
+    'ClientHomeScreen prevents duplicate default car requests',
+    (tester) async {
+      final repository = FakeUserCarRepository();
 
-    final defaultCar = createTestCar(22, isDefault: true);
+      final defaultCar = createTestCar(
+        22,
+        isDefault: true,
+      );
 
-    final secondCar = createTestCar(23, isDefault: false);
+      final secondCar = createTestCar(
+        23,
+        isDefault: false,
+      );
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          // # Authenticated User
-          authProvider.overrideWithValue(const Authenticated()),
-
-          // # Fake Cars
-          userCarsProvider.overrideWith((ref) async => [defaultCar, secondCar]),
-
-          // # Fake Default Car API
-          setDefaultUserCarProvider.overrideWith(
-            (ref) => SetDefaultUserCar(repository),
-          ),
-
-          // # Fake Categories
-          categoriesProvider.overrideWith((ref) async => []),
-
-          // # Fake Products
-          allProductsProvider.overrideWith(TestAllProductsNotifier.new),
-
-          // # Fake Vehicle
-          vehicleProvider.overrideWith(TestVehicleNotifier.new),
-        ],
-        child: const MaterialApp(
-          home: Directionality(
-            textDirection: TextDirection.rtl,
-            child: ClientHomeScreen(),
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authProvider.overrideWithValue(
+              const Authenticated(),
+            ),
+            userCarsProvider.overrideWith(
+              (ref) async => [
+                defaultCar,
+                secondCar,
+              ],
+            ),
+            setDefaultUserCarProvider.overrideWith(
+              (ref) => SetDefaultUserCar(repository),
+            ),
+            categoriesProvider.overrideWith(
+              (ref) async => [],
+            ),
+            allProductsProvider.overrideWith(
+              TestAllProductsNotifier.new,
+            ),
+            vehicleProvider.overrideWith(
+              TestVehicleNotifier.new,
+            ),
+          ],
+          child: const MaterialApp(
+            home: Directionality(
+              textDirection: TextDirection.rtl,
+              child: ClientHomeScreen(),
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    // # Find Real Car Widget
-    final carFinder = find.byWidgetPredicate(
-      (widget) => widget is HomeCarItem && widget.car.id == 23,
-    );
+      final carFinder = find.byWidgetPredicate(
+        (widget) =>
+            widget is HomeCarItem &&
+            widget.car.id == 23,
+      );
 
-    expect(carFinder, findsOneWidget);
+      expect(carFinder, findsOneWidget);
 
-    // # First Tap
-    await tester.tap(carFinder);
-    await tester.pump();
+      await tester.tap(carFinder);
+      await tester.pump();
 
-    expect(repository.setDefaultCalls, 1);
+      expect(repository.setDefaultCalls, 1);
 
-    // # Second Tap While Request Is Pending
-    await tester.tap(carFinder);
-    await tester.pump();
+      await tester.tap(carFinder);
+      await tester.pump();
 
-    // # Assert No Duplicate Request
-    expect(
-      repository.setDefaultCalls,
-      1,
-      reason:
-          'ClientHomeScreen must block repeated taps '
-          'while changing the default car.',
-    );
+      expect(
+        repository.setDefaultCalls,
+        1,
+        reason:
+            'ClientHomeScreen must block repeated taps '
+            'while changing the default car.',
+      );
 
-    // # Complete First Request
-    repository.pendingRequests[0].complete(createTestCar(23, isDefault: true));
+      repository.pendingRequests[0].complete(
+        createTestCar(23, isDefault: true),
+      );
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    // # Request Guard Should Be Released
-    // نضغط مرة ثانية بعد انتهاء الطلب.
-    await tester.tap(carFinder);
-    await tester.pump();
+      await tester.tap(carFinder);
+      await tester.pump();
 
-    expect(
-      repository.setDefaultCalls,
-      2,
-      reason:
-          'A new request should be allowed '
-          'after the previous request completes.',
-    );
+      expect(
+        repository.setDefaultCalls,
+        2,
+        reason:
+            'A new request should be allowed '
+            'after the previous request completes.',
+      );
 
-    // # Complete Second Request
-    repository.pendingRequests[1].complete(createTestCar(23, isDefault: true));
+      repository.pendingRequests[1].complete(
+        createTestCar(23, isDefault: true),
+      );
 
-    await tester.pumpAndSettle();
-  });
+      await tester.pumpAndSettle();
+    },
+  );
 }

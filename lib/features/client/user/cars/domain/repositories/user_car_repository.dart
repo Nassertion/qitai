@@ -16,5 +16,15 @@ abstract interface class UserCarRepository {
 
   Future<UserCar> setDefaultUserCar(int id);
 
+  Future<void> updateUserCar({
+    required int id,
+    required int brandId,
+    required int modelId,
+    required int yearId,
+    required String vin,
+    String? nickname,
+    required List<UserCarAttributeInput> attributes,
+  });
+
   Future<void> deleteUserCar(int id);
 }
