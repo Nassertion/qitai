@@ -16,7 +16,9 @@ class UserCarVehicle {
   final String vin;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+
   final List<UserCarAttribute> attributes;
+  final Map<String, String> attributeValues;
 
   const UserCarVehicle({
     required this.id,
@@ -30,5 +32,6 @@ class UserCarVehicle {
     required this.createdAt,
     required this.updatedAt,
     required this.attributes,
+    this.attributeValues = const {},
   });
 }

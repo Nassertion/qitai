@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qitai/features/client/user/cars/data/models/user_car_model.dart';
 
@@ -12,9 +11,18 @@ void main() {
       'nickname': nickname,
       'is_default': true,
       'vin': 'TESTVIN1234567890',
-      'brand': {'id': 6, 'name': 'مازدا'},
-      'model': {'id': 56, 'name': 'MX-5'},
-      'year': {'id': 555, 'year': 2020},
+      'brand': {
+        'id': 6,
+        'name': 'مازدا',
+      },
+      'model': {
+        'id': 56,
+        'name': 'MX-5',
+      },
+      'year': {
+        'id': 555,
+        'year': 2020,
+      },
       'attributes': attributes,
       'created_at': '2026-11-04T15:07:06.000000Z',
       'updated_at': '2026-11-04T15:07:12.000000Z',
@@ -63,7 +71,18 @@ void main() {
       expect(car.displayName, 'سيارتي');
     });
 
-    test('temporarily accepts map attributes', () {
+    test('empty attributes list becomes empty attribute values', () {
+      final car = UserCarModel.fromJson(
+        carJson(attributes: []),
+      );
+
+      expect(
+        car.toEntity().vehicle.attributeValues,
+        isEmpty,
+      );
+    });
+
+    test('preserves map attributes for editing', () {
       final car = UserCarModel.fromJson(
         carJson(
           attributes: {
@@ -74,7 +93,21 @@ void main() {
       );
 
       expect(car.vehicle.attributes, isEmpty);
-      expect(car.toEntity().displayName, 'MX-5 2020');
+
+      expect(car.vehicle.attributeValues, {
+        'engine_capacity': '2.0',
+        'transmission': 'أوتوماتيك',
+      });
+
+      expect(
+        car.toEntity().vehicle.attributeValues['engine_capacity'],
+        '2.0',
+      );
+
+      expect(
+        car.toEntity().displayName,
+        'MX-5 2020',
+      );
     });
   });
 }
