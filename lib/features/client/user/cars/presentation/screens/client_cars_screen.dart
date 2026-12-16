@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -25,10 +24,12 @@ class ClientCarsScreen extends ConsumerStatefulWidget {
   const ClientCarsScreen({super.key});
 
   @override
-  ConsumerState<ClientCarsScreen> createState() => _ClientCarsScreenState();
+  ConsumerState<ClientCarsScreen> createState() =>
+      _ClientCarsScreenState();
 }
 
-class _ClientCarsScreenState extends ConsumerState<ClientCarsScreen> {
+class _ClientCarsScreenState
+    extends ConsumerState<ClientCarsScreen> {
   final Set<int> _deletingCarIds = {};
   final Set<int> _settingDefaultCarIds = {};
 
@@ -86,6 +87,25 @@ class _ClientCarsScreenState extends ConsumerState<ClientCarsScreen> {
         }
       },
     );
+  }
+
+  // # Edit Car
+  Future<void> _openEditCar(UserCar car) async {
+    if (_deletingCarIds.contains(car.id) ||
+        _settingDefaultCarIds.contains(car.id)) {
+      return;
+    }
+
+    final result = await context.push(
+      '/profile/addCar',
+      extra: car,
+    );
+
+    if (!mounted) return;
+
+    if (result == true) {
+      ref.invalidate(userCarsProvider);
+    }
   }
 
   // # Set Default Car
@@ -264,6 +284,7 @@ class _ClientCarsScreenState extends ConsumerState<ClientCarsScreen> {
                   isSettingDefault: _settingDefaultCarIds.contains(car.id),
                   onSetDefault: () => _setDefaultCar(car),
                   onDelete: () => _deleteCar(car),
+                  onEdit: () => _openEditCar(car),
                 );
               },
             );

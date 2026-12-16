@@ -9,6 +9,7 @@ import 'package:qitai/features/client/orders/presentation/screens/orders_screen.
 import 'package:qitai/features/client/products/presentation/screens/all_products_screen.dart';
 import 'package:qitai/features/client/products/presentation/screens/product_details_screen.dart';
 import 'package:qitai/features/client/user/cars/presentation/screens/add_car_screen.dart';
+import 'package:qitai/features/client/user/cars/domain/entities/user_car.dart';
 import 'package:qitai/features/client/user/addresses/presentation/screens/client_addresses_screen.dart';
 import 'package:qitai/features/client/user/cars/presentation/screens/client_cars_screen.dart';
 import 'package:qitai/features/client/user/account/presentation/screens/edit_profile_screen.dart';
@@ -16,8 +17,11 @@ import 'package:qitai/features/client/user/account/presentation/screens/profile_
 import 'package:qitai/features/client/notification/presentation/screens/notification_screen.dart';
 import 'package:qitai/features/client/search/presentation/screens/search_screen.dart';
 
-final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
-final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
+final GlobalKey<NavigatorState> rootNavigatorKey =
+    GlobalKey<NavigatorState>();
+
+final GlobalKey<NavigatorState> shellNavigatorKey =
+    GlobalKey<NavigatorState>();
 
 final GoRouter appRouter = GoRouter(
   navigatorKey: rootNavigatorKey,
@@ -58,31 +62,41 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/profile/adress',
-      builder: (context, state) => const ClientAddressesScreen(),
+      builder: (context, state) =>
+          const ClientAddressesScreen(),
     ),
     GoRoute(
       path: '/profile/cars',
-      builder: (context, state) => const ClientCarsScreen(),
+      builder: (context, state) =>
+          const ClientCarsScreen(),
     ),
     GoRoute(
       path: '/profile/addCar',
-      builder: (context, state) => const AddCarScreen(),
+      builder: (context, state) => AddCarScreen(
+        car: state.extra is UserCar
+            ? state.extra as UserCar
+            : null,
+      ),
     ),
     GoRoute(
       path: '/notifications',
-      builder: (context, state) => const NotificationScreen(),
+      builder: (context, state) =>
+          const NotificationScreen(),
     ),
     GoRoute(
       path: '/categories',
-      builder: (context, state) => const CategoriesScreen(),
+      builder: (context, state) =>
+          const CategoriesScreen(),
     ),
     GoRoute(
       path: '/search',
-      builder: (context, state) => const SearchScreen(),
+      builder: (context, state) =>
+          const SearchScreen(),
     ),
     GoRoute(
       path: '/products',
-      builder: (context, state) => const AllProductsScreen(),
+      builder: (context, state) =>
+          const AllProductsScreen(),
     ),
     GoRoute(
       path: '/product/:id',
@@ -116,7 +130,8 @@ final GoRouter appRouter = GoRouter(
         final queryName = state.uri.queryParameters['name'];
         final extra = state.extra;
 
-        final name = queryName != null && queryName.trim().isNotEmpty
+        final name = queryName != null &&
+                queryName.trim().isNotEmpty
             ? queryName
             : extra is String && extra.trim().isNotEmpty
                 ? extra
@@ -130,6 +145,7 @@ final GoRouter appRouter = GoRouter(
     ),
   ],
 );
+
 class _RouteFallbackScreen extends StatelessWidget {
   const _RouteFallbackScreen({
     this.message = 'حدث خطأ أثناء فتح الصفحة.',
