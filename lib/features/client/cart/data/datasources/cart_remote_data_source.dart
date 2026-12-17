@@ -59,6 +59,46 @@ class CartRemoteDataSource {
     return CartModel.fromJson(response.data!);
   }
 
+  Future<void> updateItem({
+    required int cartItemId,
+    required int productId,
+    required int quantity,
+    required bool isAuthenticated,
+  }) async {
+    if (cartItemId <= 0 || productId <= 0 || quantity <= 0) {
+      throw ArgumentError('Item ID, product ID, and quantity must be positive.');
+    }
+
+    final headers = await _buildHeaders(isAuthenticated: isAuthenticated);
+    await _dio.patch<void>(
+      '$_cartItemsPath/$cartItemId',
+      data: {'product_id': productId, 'qty': quantity},
+      options: Options(headers: headers),
+    );
+  }
+
+  Future<void> deleteItem({
+    required int cartItemId,
+    required bool isAuthenticated,
+  }) async {
+    if (cartItemId <= 0) {
+      throw ArgumentError.value(cartItemId, 'cartItemId');
+    }
+    final headers = await _buildHeaders(isAuthenticated: isAuthenticated);
+    await _dio.delete<void>(
+      '$_cartItemsPath/$cartItemId',
+      options: Options(headers: headers),
+    );
+  }
+
+  Future<void> clearCart({required bool isAuthenticated}) async {
+    final headers = await _buildHeaders(isAuthenticated: isAuthenticated);
+    await _dio.delete<void>(
+      '$_cartPath/clear',
+      options: Options(headers: headers),
+    );
+  }
+
   Future<Map<String, String>> _buildHeaders({
     required bool isAuthenticated,
   }) async {

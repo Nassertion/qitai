@@ -1,4 +1,3 @@
-
 import 'package:qitai/features/client/cart/data/datasources/cart_remote_data_source.dart';
 import 'package:qitai/features/client/cart/data/models/cart_item_model.dart';
 import 'package:qitai/features/client/cart/data/models/cart_model.dart';
@@ -35,6 +34,40 @@ class CartRepositoryImpl implements CartRepository {
     );
 
     return _toEntity(model);
+  }
+
+  @override
+  Future<Cart> updateItem({
+    required int cartItemId,
+    required int productId,
+    required int quantity,
+    required bool isAuthenticated,
+  }) async {
+    await _dataSource.updateItem(
+      cartItemId: cartItemId,
+      productId: productId,
+      quantity: quantity,
+      isAuthenticated: isAuthenticated,
+    );
+    return getCart(isAuthenticated: isAuthenticated);
+  }
+
+  @override
+  Future<Cart> deleteItem({
+    required int cartItemId,
+    required bool isAuthenticated,
+  }) async {
+    await _dataSource.deleteItem(
+      cartItemId: cartItemId,
+      isAuthenticated: isAuthenticated,
+    );
+    return getCart(isAuthenticated: isAuthenticated);
+  }
+
+  @override
+  Future<Cart> clearCart({required bool isAuthenticated}) async {
+    await _dataSource.clearCart(isAuthenticated: isAuthenticated);
+    return getCart(isAuthenticated: isAuthenticated);
   }
 
   Cart _toEntity(CartModel model) {

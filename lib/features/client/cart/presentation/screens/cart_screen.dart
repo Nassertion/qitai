@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:qitai/core/constants/colors.dart';
 import 'package:qitai/core/constants/text_styles.dart';
 import 'package:qitai/core/widgets/app_bar_widget.dart';
+import 'package:qitai/core/widgets/confirmation_dialog.dart';
 import 'package:qitai/core/widgets/empty_data_widget.dart';
 import 'package:qitai/core/widgets/page_padding.dart';
 import 'package:qitai/features/client/cart/domain/entities/local_cart_item.dart';
@@ -21,6 +22,53 @@ class CartScreen extends ConsumerStatefulWidget {
 }
 
 class _CartScreenState extends ConsumerState<CartScreen> {
+  bool _isMutating = false;
+
+  Future<void> _runMutation(Future<void> Function() operation) async {
+    if (_isMutating) return;
+    setState(() => _isMutating = true);
+    try {
+      await operation();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر تحديث السلة، حاول مرة أخرى')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isMutating = false);
+    }
+  }
+
+  Future<void> _deleteItem(int cartItemId, bool isAuthenticated) async {
+    final confirmed = await ConfirmationDialog.show(
+      context: context,
+      title: 'حذف المنتج',
+      message: 'هل تريد حذف هذا المنتج من السلة؟',
+      confirmText: 'حذف',
+    );
+    if (confirmed != true || !mounted ||
+        (ref.read(authProvider) is Authenticated) != isAuthenticated) return;
+    await _runMutation(
+      () => ref.read(remoteCartProvider(isAuthenticated).notifier)
+          .deleteItem(cartItemId: cartItemId),
+    );
+  }
+
+  Future<void> _clearCart(bool isAuthenticated) async {
+    final confirmed = await ConfirmationDialog.show(
+      context: context,
+      title: 'تفريغ السلة',
+      message: 'هل تريد حذف جميع المنتجات من السلة؟',
+      confirmText: 'تفريغ',
+    );
+    if (confirmed != true || !mounted ||
+        (ref.read(authProvider) is Authenticated) != isAuthenticated) return;
+    await _runMutation(
+      () => ref.read(remoteCartProvider(isAuthenticated).notifier).clearCart(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isAuthenticated = ref.watch(authProvider) is Authenticated;
@@ -30,19 +78,13 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       backgroundColor: AppColors.backgroundColor,
       appBar: CustomAppbar(
         title: 'سلتي',
-        action: IconButton(
-          padding: const EdgeInsets.only(left: 4),
-          onPressed: () {},
-          icon: SvgPicture.asset(
-            'assets/icons/search-normal.svg',
-            width: 24,
-            height: 24,
-            colorFilter: const ColorFilter.mode(
-              AppColors.primaryText,
-              BlendMode.srcIn,
-            ),
-          ),
-        ),
+        action: cartAsync.hasValue && cartAsync.requireValue.items.isNotEmpty
+            ? IconButton(
+                tooltip: 'تفريغ السلة',
+                onPressed: _isMutating ? null : () => _clearCart(isAuthenticated),
+                icon: const Icon(Icons.delete_sweep_outlined),
+              )
+            : null,
       ),
       body: cartAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -98,10 +140,34 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                     return CartItemWidget(
                       key: ValueKey(item.id),
                       item: displayItem,
-                      enableMutations: false,
-                      onIncrement: () {},
-                      onDecrement: () {},
-                      onDelete: () async {},
+                      enableMutations: true,
+                      isUpdating: _isMutating,
+                      onIncrement: () {
+                        if (item.quantity >= item.stock) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('الكمية المتاحة لا تسمح بالزيادة')),
+                          );
+                          return;
+                        }
+                        _runMutation(() => ref
+                            .read(remoteCartProvider(isAuthenticated).notifier)
+                            .updateItem(
+                              cartItemId: item.id,
+                              productId: item.productId,
+                              quantity: item.quantity + 1,
+                            ));
+                      },
+                      onDecrement: () {
+                        if (item.quantity <= 1) return;
+                        _runMutation(() => ref
+                            .read(remoteCartProvider(isAuthenticated).notifier)
+                            .updateItem(
+                              cartItemId: item.id,
+                              productId: item.productId,
+                              quantity: item.quantity - 1,
+                            ));
+                      },
+                      onDelete: () => _deleteItem(item.id, isAuthenticated),
                     );
                   },
                 ),
