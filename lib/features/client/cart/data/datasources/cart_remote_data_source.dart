@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart';
 
 import 'package:qitai/features/client/cart/data/datasources/guest_token_storage.dart';
@@ -8,8 +7,8 @@ class CartRemoteDataSource {
   CartRemoteDataSource({
     required Dio dio,
     required GuestTokenStorage guestTokenStorage,
-  })  : _dio = dio,
-        _guestTokenStorage = guestTokenStorage;
+  }) : _dio = dio,
+       _guestTokenStorage = guestTokenStorage;
 
   final Dio _dio;
   final GuestTokenStorage _guestTokenStorage;
@@ -17,12 +16,8 @@ class CartRemoteDataSource {
   static const String _cartPath = '/cart';
   static const String _cartItemsPath = '/cart/items';
 
-  Future<CartModel> getCart({
-    required bool isAuthenticated,
-  }) async {
-    final headers = await _buildHeaders(
-      isAuthenticated: isAuthenticated,
-    );
+  Future<CartModel> getCart({required bool isAuthenticated}) async {
+    final headers = await _buildHeaders(isAuthenticated: isAuthenticated);
 
     final response = await _dio.get<Map<String, dynamic>>(
       _cartPath,
@@ -53,16 +48,11 @@ class CartRemoteDataSource {
       );
     }
 
-    final headers = await _buildHeaders(
-      isAuthenticated: isAuthenticated,
-    );
+    final headers = await _buildHeaders(isAuthenticated: isAuthenticated);
 
     final response = await _dio.post<Map<String, dynamic>>(
       _cartItemsPath,
-      data: {
-        'product_id': productId,
-        'qty': quantity,
-      },
+      data: {'product_id': productId, 'qty': quantity},
       options: Options(headers: headers),
     );
 
@@ -72,13 +62,12 @@ class CartRemoteDataSource {
   Future<Map<String, String>> _buildHeaders({
     required bool isAuthenticated,
   }) async {
-    // The cart API requires a guest token for both guests and signed-in users.
-    // Authenticated requests also receive their Bearer token from AuthInterceptor.
-    final guestToken =
-        await _guestTokenStorage.getOrCreateToken();
+    if (isAuthenticated) {
+      return {};
+    }
 
-    return {
-      'X-Guest-Token': guestToken,
-    };
+    final guestToken = await _guestTokenStorage.getOrCreateToken();
+
+    return {'X-Guest-Token': guestToken};
   }
 }

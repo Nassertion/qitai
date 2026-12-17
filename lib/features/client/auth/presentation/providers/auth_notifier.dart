@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:qitai/core/errors/app_exception.dart';
 import 'package:qitai/core/network/auth_session_events.dart';
@@ -21,13 +20,9 @@ class Auth extends _$Auth {
   AuthState build() {
     final sessionEvents = ref.read(authSessionEventsProvider);
 
-    sessionEvents.registerSessionExpiredHandler(
-      _handleUnauthorized,
-    );
+    sessionEvents.registerSessionExpiredHandler(_handleUnauthorized);
 
-    ref.onDispose(
-      sessionEvents.unregisterSessionExpiredHandler,
-    );
+    ref.onDispose(sessionEvents.unregisterSessionExpiredHandler);
 
     return const AuthInitial();
   }
@@ -49,14 +44,15 @@ class Auth extends _$Auth {
     ref.invalidate(remoteCartProvider(true));
   }
 
-  Future<void> _rotateGuestTokenAfterLogin() async {
+  Future<void> _clearGuestToken() async {
     try {
-      await ref.read(guestTokenStorageProvider).rotateToken();
+      await ref.read(guestTokenStorageProvider).clearToken();
     } catch (error, stackTrace) {
       if (kDebugMode) {
-        debugPrint('Failed to rotate guest token: $error');
+        debugPrint('Failed to clear guest token: $error');
         debugPrintStack(stackTrace: stackTrace);
       }
+      rethrow;
     }
   }
 
@@ -95,11 +91,17 @@ class Auth extends _$Auth {
 
         if (!_isCurrentSessionOperation(version)) return;
 
-        ref.read(currentUserProvider.notifier).clearUser();
-        _clearUserCarsCache();
+        try {
+          await _clearGuestToken();
+        } finally {
+          if (_isCurrentSessionOperation(version)) {
+            ref.read(currentUserProvider.notifier).clearUser();
+            _clearUserCarsCache();
 
-        state = const Unauthenticated();
-        _invalidateCartCache();
+            state = const Unauthenticated();
+            _invalidateCartCache();
+          }
+        }
         return;
       }
 
@@ -122,11 +124,17 @@ class Auth extends _$Auth {
       await ref.read(authRepositoryProvider).clearSession();
     } finally {
       if (_isCurrentSessionOperation(version)) {
-        ref.read(currentUserProvider.notifier).clearUser();
-        _clearUserCarsCache();
+        try {
+          await _clearGuestToken();
+        } finally {
+          if (_isCurrentSessionOperation(version)) {
+            ref.read(currentUserProvider.notifier).clearUser();
+            _clearUserCarsCache();
 
-        state = const Unauthenticated();
-        _invalidateCartCache();
+            state = const Unauthenticated();
+            _invalidateCartCache();
+          }
+        }
       }
     }
   }
@@ -135,32 +143,26 @@ class Auth extends _$Auth {
     return ref.read(sendOtpProvider)(phone);
   }
 
-  Future<void> verifyOtp({
-    required String phone,
-    required String code,
-  }) async {
+  Future<void> verifyOtp({required String phone, required String code}) async {
     final version = _newSessionOperation();
 
-    final session = await ref.read(verifyOtpProvider)(
-      phone: phone,
-      code: code,
-    );
+    final session = await ref.read(verifyOtpProvider)(phone: phone, code: code);
 
     if (!_isCurrentSessionOperation(version)) return;
 
-    // The backend has accepted the OTP and guest token.
-    await _rotateGuestTokenAfterLogin();
+    // The backend has merged the guest cart during OTP verification.
+    try {
+      await _clearGuestToken();
+    } finally {
+      if (_isCurrentSessionOperation(version)) {
+        ref.read(currentUserProvider.notifier).setUser(session.user);
 
-    if (!_isCurrentSessionOperation(version)) return;
+        _clearUserCarsCache();
 
-    ref.read(currentUserProvider.notifier).setUser(
-      session.user,
-    );
-
-    _clearUserCarsCache();
-
-    state = const Authenticated();
-    _invalidateCartCache();
+        state = const Authenticated();
+        _invalidateCartCache();
+      }
+    }
   }
 
   Future<void> logout() async {
@@ -170,11 +172,17 @@ class Auth extends _$Auth {
       await ref.read(logoutProvider)();
     } finally {
       if (_isCurrentSessionOperation(version)) {
-        ref.read(currentUserProvider.notifier).clearUser();
-        _clearUserCarsCache();
+        try {
+          await _clearGuestToken();
+        } finally {
+          if (_isCurrentSessionOperation(version)) {
+            ref.read(currentUserProvider.notifier).clearUser();
+            _clearUserCarsCache();
 
-        state = const Unauthenticated();
-        _invalidateCartCache();
+            state = const Unauthenticated();
+            _invalidateCartCache();
+          }
+        }
       }
     }
   }
