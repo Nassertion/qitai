@@ -2,15 +2,19 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'package:qitai/features/client/auth/domain/entities/auth_session.dart';
 import 'package:qitai/features/client/auth/domain/repositories/auth_repository.dart';
 import 'package:qitai/features/client/auth/presentation/providers/auth_notifier.dart';
 import 'package:qitai/features/client/auth/presentation/providers/auth_provider.dart';
 import 'package:qitai/features/client/auth/presentation/providers/auth_state.dart';
+import 'package:qitai/features/client/cart/data/datasources/guest_token_storage.dart';
+import 'package:qitai/features/client/cart/presentation/providers/cart_repository_provider.dart';
 import 'package:qitai/features/client/user/account/domain/entities/user.dart';
 
-// # Fake Auth Repository
 class FakeAuthRepository implements AuthRepository {
   final authCheck = Completer<bool>();
 
@@ -33,9 +37,6 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<User> getCurrentUser() async {
     getCurrentUserCalls++;
-
-    // # Simulate Failure After Stale Session Check
-    // AuthNotifier currently treats non-401 failures as authenticated.
     throw Exception('Unable to fetch current user');
   }
 
@@ -54,42 +55,48 @@ class FakeAuthRepository implements AuthRepository {
 }
 
 void main() {
-  // # Initialize vs Logout Race Condition
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+  });
+
   test('Old initialize must not authenticate after logout', () async {
-    // # Arrange
     final repository = FakeAuthRepository();
 
+    final guestTokenStorage = GuestTokenStorage(
+      SharedPreferencesAsync(),
+      tokenGenerator: () => 'test-guest-token',
+    );
+
     final container = ProviderContainer(
-      overrides: [authRepositoryProvider.overrideWith((ref) => repository)],
+      overrides: [
+        authRepositoryProvider.overrideWith((ref) => repository),
+        guestTokenStorageProvider.overrideWith((ref) => guestTokenStorage),
+      ],
     );
 
     addTearDown(container.dispose);
 
-    // # Keep Auth Provider Alive
     final subscription = container.listen(authProvider, (_, _) {});
     addTearDown(subscription.close);
 
     final notifier = container.read(authProvider.notifier);
 
-    // # Start Initialization
     final initializeFuture = notifier.initialize();
 
-    // The session check is still pending.
     expect(container.read(authProvider), isA<AuthInitial>());
 
-    // # Logout Before Initialization Completes
     await notifier.logout();
 
     expect(repository.logoutCalls, 1);
-
     expect(container.read(authProvider), isA<Unauthenticated>());
 
-    // # Complete Old Session Check
     repository.authCheck.complete(true);
 
     await initializeFuture;
 
-    // # Assert Logout State Is Preserved
     expect(
       container.read(authProvider),
       isA<Unauthenticated>(),

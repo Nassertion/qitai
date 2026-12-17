@@ -53,9 +53,21 @@ class FakeAuthRepository implements AuthRepository {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  late SharedPreferencesAsync preferences;
+  late GuestTokenStorage guestTokenStorage;
+  late int tokenGenerationCount;
+
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
+
+    preferences = SharedPreferencesAsync();
+    tokenGenerationCount = 0;
+
+    guestTokenStorage = GuestTokenStorage(
+      preferences,
+      tokenGenerator: () => 'test-guest-${++tokenGenerationCount}',
+    );
   });
 
   final user = User(
@@ -67,15 +79,7 @@ void main() {
 
   final session = AuthSession(accessToken: 'test_token', user: user);
 
-  test('verifyOtp should set current user and authenticate', () async {
-    final repository = FakeAuthRepository(session: session);
-
-    var tokenSequence = 0;
-    final guestTokenStorage = GuestTokenStorage(
-      SharedPreferencesAsync(),
-      tokenGenerator: () => 'test-guest-${++tokenSequence}',
-    );
-
+  ProviderContainer createContainer(FakeAuthRepository repository) {
     final container = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(repository),
@@ -85,16 +89,23 @@ void main() {
 
     addTearDown(container.dispose);
 
-    final initialGuestToken = await guestTokenStorage.getOrCreateToken();
+    return container;
+  }
 
-    expect(initialGuestToken, 'test-guest-1');
+  test('verifyOtp should set current user and authenticate', () async {
+    final repository = FakeAuthRepository(session: session);
+    final container = createContainer(repository);
+
+    expect(await guestTokenStorage.getOrCreateToken(), 'test-guest-1');
 
     final notifier = container.read(authProvider.notifier);
 
     await notifier.verifyOtp(phone: '0552222222', code: '532275');
 
     expect(notifier.state, isA<Authenticated>());
-    expect(await guestTokenStorage.getOrCreateToken(), 'test-guest-2');
+
+    expect(await preferences.getString('cart_guest_token'), isNull);
+    expect(tokenGenerationCount, 1);
 
     final currentUser = container.read(currentUserProvider);
 
@@ -104,14 +115,11 @@ void main() {
     expect(currentUser?.name, 'User 8MGJ');
   });
 
-  test('logout should clear current user and unauthenticate', () async {
+  test('logout clears guest token and creates a new one lazily', () async {
     final repository = FakeAuthRepository(session: session);
+    final container = createContainer(repository);
 
-    final container = ProviderContainer(
-      overrides: [authRepositoryProvider.overrideWithValue(repository)],
-    );
-
-    addTearDown(container.dispose);
+    expect(await guestTokenStorage.getOrCreateToken(), 'test-guest-1');
 
     final notifier = container.read(authProvider.notifier);
 
@@ -123,16 +131,17 @@ void main() {
     expect(repository.logoutCalled, isTrue);
     expect(notifier.state, isA<Unauthenticated>());
     expect(container.read(currentUserProvider), isNull);
+
+    expect(await preferences.getString('cart_guest_token'), isNull);
+    expect(tokenGenerationCount, 1);
+
+    expect(await guestTokenStorage.getOrCreateToken(), 'test-guest-2');
+    expect(tokenGenerationCount, 2);
   });
 
   test('initialize should load current user when authenticated', () async {
     final repository = FakeAuthRepository(session: session);
-
-    final container = ProviderContainer(
-      overrides: [authRepositoryProvider.overrideWithValue(repository)],
-    );
-
-    addTearDown(container.dispose);
+    final container = createContainer(repository);
 
     final notifier = container.read(authProvider.notifier);
 

@@ -114,12 +114,15 @@ void main() {
       expect(cart.items.first.productId, 3);
     });
 
-    test('attaches guest token when authenticated', () async {
-      final repository = container.read(cartRepositoryProvider);
+    test(
+      'CartRepositoryProvider omits guest token when authenticated',
+      () async {
+        final repository = container.read(cartRepositoryProvider);
 
-      await repository.getCart(isAuthenticated: true);
+        await repository.getCart(isAuthenticated: true);
 
-      expect(lastRequest.headers['X-Guest-Token'], guestToken);
-    });
+        expect(lastRequest.headers['X-Guest-Token'], isNull);
+      },
+    );
   });
 }

@@ -106,6 +106,7 @@ void main() {
   }
 
   late GuestTokenStorage guestTokenStorage;
+  late SharedPreferencesAsync preferences;
   late FakeSessionAuthRepository authRepository;
   late FakeSessionCartRepository cartRepository;
   late ProviderContainer container;
@@ -114,15 +115,15 @@ void main() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
 
-    var tokenSequence = 0;
+    preferences = SharedPreferencesAsync();
 
+    var tokenSequence = 0;
     guestTokenStorage = GuestTokenStorage(
-      SharedPreferencesAsync(),
+      preferences,
       tokenGenerator: () => 'test-guest-${++tokenSequence}',
     );
 
     authRepository = FakeSessionAuthRepository(createUser(1));
-
     cartRepository = FakeSessionCartRepository();
 
     container = ProviderContainer(
@@ -147,7 +148,6 @@ void main() {
     addTearDown(subscription.close);
 
     await container.read(remoteCartProvider(true).future);
-
     expect(cartRepository.getCalls, 1);
 
     await container
@@ -160,7 +160,7 @@ void main() {
     expect(cartRepository.getCalls, 2);
     expect(container.read(authProvider), isA<Authenticated>());
 
-    expect(await guestTokenStorage.getOrCreateToken(), 'test-guest-2');
+    expect(await preferences.getString('cart_guest_token'), isNull);
   });
 
   test('switching accounts does not reuse old cart', () async {

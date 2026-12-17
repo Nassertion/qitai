@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -28,7 +27,6 @@ void main() {
       final token = await storage.getOrCreateToken();
 
       expect(token, 'test-guest-token');
-
       expect(
         await preferences.getString('cart_guest_token'),
         'test-guest-token',
@@ -36,10 +34,7 @@ void main() {
     });
 
     test('reuses existing token', () async {
-      await preferences.setString(
-        'cart_guest_token',
-        'existing-token',
-      );
+      await preferences.setString('cart_guest_token', 'existing-token');
 
       var generatorCalls = 0;
 
@@ -70,10 +65,7 @@ void main() {
         tokenGenerator: () => 'different-token',
       );
 
-      expect(
-        await secondStorage.getOrCreateToken(),
-        'persistent-token',
-      );
+      expect(await secondStorage.getOrCreateToken(), 'persistent-token');
     });
 
     test('creates only one token for concurrent requests', () async {
@@ -111,6 +103,47 @@ void main() {
       );
 
       expect(uuidV4Pattern.hasMatch(token), isTrue);
+    });
+
+    test('clear removes token without generating a replacement', () async {
+      var generation = 0;
+
+      final storage = GuestTokenStorage(
+        preferences,
+        tokenGenerator: () => 'token-${++generation}',
+      );
+
+      expect(await storage.getOrCreateToken(), 'token-1');
+
+      await storage.clearToken();
+
+      expect(await preferences.getString('cart_guest_token'), isNull);
+      expect(generation, 1);
+
+      expect(await storage.getOrCreateToken(), 'token-2');
+      expect(generation, 2);
+
+      expect(await preferences.getString('cart_guest_token'), 'token-2');
+    });
+
+    test('clear waits for an in-flight token creation', () async {
+      var generation = 0;
+
+      final storage = GuestTokenStorage(
+        preferences,
+        tokenGenerator: () => 'token-${++generation}',
+      );
+
+      final firstToken = storage.getOrCreateToken();
+      final clearing = storage.clearToken();
+
+      expect(await firstToken, 'token-1');
+
+      await clearing;
+
+      expect(await preferences.getString('cart_guest_token'), isNull);
+
+      expect(await storage.getOrCreateToken(), 'token-2');
     });
   });
 }
