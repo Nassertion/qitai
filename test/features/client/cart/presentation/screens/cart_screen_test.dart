@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,7 +21,9 @@ class FakeCartRepository implements CartRepository {
   Future<Cart> getCart({required bool isAuthenticated}) async {
     lastAuthenticated = isAuthenticated;
     getCalls++;
+
     if (fail) throw StateError('Network error');
+
     return Cart(
       id: 5,
       cartId: 5,
@@ -42,6 +45,24 @@ class FakeCartRepository implements CartRepository {
       ],
     );
   }
+
+  @override
+  Future<Cart> updateItem({
+    required int cartItemId,
+    required int productId,
+    required int quantity,
+    required bool isAuthenticated,
+  }) async => getCart(isAuthenticated: isAuthenticated);
+
+  @override
+  Future<Cart> deleteItem({
+    required int cartItemId,
+    required bool isAuthenticated,
+  }) async => getCart(isAuthenticated: isAuthenticated);
+
+  @override
+  Future<Cart> clearCart({required bool isAuthenticated}) async =>
+      getCart(isAuthenticated: isAuthenticated);
 
   @override
   Future<Cart> addItem({
@@ -66,7 +87,9 @@ void main() {
       ProviderScope(
         overrides: [
           authProvider.overrideWithValue(
-            authenticated ? const Authenticated() : const Unauthenticated(),
+            authenticated
+                ? const Authenticated()
+                : const Unauthenticated(),
           ),
           cartRepositoryProvider.overrideWith((ref) => repository),
         ],
@@ -85,35 +108,51 @@ void main() {
     tester,
   ) async {
     await pumpScreen(tester);
+
     expect(repository.lastAuthenticated, isFalse);
     expect(find.text('فحمات أمامية'), findsOneWidget);
     expect(find.text('240'), findsOneWidget);
-    final widget = tester.widget<CartItemWidget>(find.byType(CartItemWidget));
+
+    final widget = tester.widget<CartItemWidget>(
+      find.byType(CartItemWidget),
+    );
+
     expect(widget.item.quantity, 2);
-    expect(widget.enableMutations, isFalse);
+    expect(widget.enableMutations, isTrue);
   });
 
   testWidgets('signed-in screen requests account cart', (tester) async {
     await pumpScreen(tester, authenticated: true);
+
     expect(repository.lastAuthenticated, isTrue);
   });
 
-  testWidgets('quantity and delete actions are unavailable', (tester) async {
+  testWidgets('quantity and delete actions are enabled', (tester) async {
     await pumpScreen(tester);
-    expect(find.byKey(const ValueKey('cart-confirm-delete')), findsNothing);
-    expect(find.byIcon(Icons.delete_outline), findsNothing);
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pumpAndSettle();
-    expect(repository.getCalls, 1);
+
+    final widget = tester.widget<CartItemWidget>(
+      find.byType(CartItemWidget),
+    );
+
+    expect(widget.enableMutations, isTrue);
+    expect(find.byIcon(Icons.delete_outline), findsWidgets);
+    expect(find.byIcon(Icons.add), findsOneWidget);
+    expect(find.byIcon(Icons.remove), findsOneWidget);
+    expect(find.byTooltip('تفريغ السلة'), findsOneWidget);
   });
 
   testWidgets('server error offers retry', (tester) async {
     repository.fail = true;
+
     await pumpScreen(tester);
+
     expect(find.text('إعادة المحاولة'), findsOneWidget);
+
     repository.fail = false;
+
     await tester.tap(find.text('إعادة المحاولة'));
     await tester.pumpAndSettle();
+
     expect(find.text('فحمات أمامية'), findsOneWidget);
   });
 }

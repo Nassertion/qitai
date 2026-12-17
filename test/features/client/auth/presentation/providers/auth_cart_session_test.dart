@@ -1,3 +1,4 @@
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,7 +32,10 @@ class FakeSessionAuthRepository implements AuthRepository {
   }) async {
     loggedIn = true;
 
-    return AuthSession(accessToken: 'test-token', user: activeUser);
+    return AuthSession(
+      accessToken: 'test-token',
+      user: activeUser,
+    );
   }
 
   @override
@@ -59,7 +63,9 @@ class FakeSessionCartRepository implements CartRepository {
   int activeAccountId = 0;
 
   @override
-  Future<Cart> getCart({required bool isAuthenticated}) async {
+  Future<Cart> getCart({
+    required bool isAuthenticated,
+  }) async {
     getCalls++;
 
     final accountId = isAuthenticated ? activeAccountId : 0;
@@ -89,6 +95,25 @@ class FakeSessionCartRepository implements CartRepository {
   }
 
   @override
+  Future<Cart> updateItem({
+    required int cartItemId,
+    required int productId,
+    required int quantity,
+    required bool isAuthenticated,
+  }) async => getCart(isAuthenticated: isAuthenticated);
+
+  @override
+  Future<Cart> deleteItem({
+    required int cartItemId,
+    required bool isAuthenticated,
+  }) async => getCart(isAuthenticated: isAuthenticated);
+
+  @override
+  Future<Cart> clearCart({
+    required bool isAuthenticated,
+  }) async => getCart(isAuthenticated: isAuthenticated);
+
+  @override
   Future<Cart> addItem({
     required int productId,
     required int quantity,
@@ -102,7 +127,12 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   User createUser(int id) {
-    return User(id: id, phone: '0552222222', role: 'user', name: 'User $id');
+    return User(
+      id: id,
+      phone: '0552222222',
+      role: 'user',
+      name: 'User $id',
+    );
   }
 
   late GuestTokenStorage guestTokenStorage;
@@ -118,6 +148,7 @@ void main() {
     preferences = SharedPreferencesAsync();
 
     var tokenSequence = 0;
+
     guestTokenStorage = GuestTokenStorage(
       preferences,
       tokenGenerator: () => 'test-guest-${++tokenSequence}',
@@ -129,8 +160,12 @@ void main() {
     container = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(authRepository),
-        cartRepositoryProvider.overrideWith((ref) => cartRepository),
-        guestTokenStorageProvider.overrideWith((ref) => guestTokenStorage),
+        cartRepositoryProvider.overrideWith(
+          (ref) => cartRepository,
+        ),
+        guestTokenStorageProvider.overrideWith(
+          (ref) => guestTokenStorage,
+        ),
       ],
     );
   });
@@ -140,19 +175,26 @@ void main() {
   });
 
   test('login refreshes the authenticated cart', () async {
-    expect(await guestTokenStorage.getOrCreateToken(), 'test-guest-1');
+    expect(
+      await guestTokenStorage.getOrCreateToken(),
+      'test-guest-1',
+    );
 
     cartRepository.activeAccountId = 1;
 
-    final subscription = container.listen(remoteCartProvider(true), (_, _) {});
+    final subscription = container.listen(
+      remoteCartProvider(true),
+      (_, _) {},
+    );
     addTearDown(subscription.close);
 
     await container.read(remoteCartProvider(true).future);
     expect(cartRepository.getCalls, 1);
 
-    await container
-        .read(authProvider.notifier)
-        .verifyOtp(phone: '0552222222', code: '123456');
+    await container.read(authProvider.notifier).verifyOtp(
+      phone: '0552222222',
+      code: '123456',
+    );
 
     final cart = await container.read(remoteCartProvider(true).future);
 
@@ -160,20 +202,29 @@ void main() {
     expect(cartRepository.getCalls, 2);
     expect(container.read(authProvider), isA<Authenticated>());
 
-    expect(await preferences.getString('cart_guest_token'), isNull);
+    expect(
+      await preferences.getString('cart_guest_token'),
+      isNull,
+    );
   });
 
   test('switching accounts does not reuse old cart', () async {
-    final subscription = container.listen(remoteCartProvider(true), (_, _) {});
+    final subscription = container.listen(
+      remoteCartProvider(true),
+      (_, _) {},
+    );
     addTearDown(subscription.close);
 
     cartRepository.activeAccountId = 1;
 
-    await container
-        .read(authProvider.notifier)
-        .verifyOtp(phone: '0552222222', code: '123456');
+    await container.read(authProvider.notifier).verifyOtp(
+      phone: '0552222222',
+      code: '123456',
+    );
 
-    final firstCart = await container.read(remoteCartProvider(true).future);
+    final firstCart = await container.read(
+      remoteCartProvider(true).future,
+    );
 
     expect(firstCart.items.first.productId, 1);
 
@@ -182,11 +233,14 @@ void main() {
     authRepository.activeUser = createUser(2);
     cartRepository.activeAccountId = 2;
 
-    await container
-        .read(authProvider.notifier)
-        .verifyOtp(phone: '0552222222', code: '654321');
+    await container.read(authProvider.notifier).verifyOtp(
+      phone: '0552222222',
+      code: '654321',
+    );
 
-    final secondCart = await container.read(remoteCartProvider(true).future);
+    final secondCart = await container.read(
+      remoteCartProvider(true).future,
+    );
 
     expect(secondCart.items.first.productId, 2);
     expect(container.read(currentUserProvider)?.id, 2);
@@ -199,21 +253,29 @@ void main() {
     );
     addTearDown(guestSubscription.close);
 
-    final guestBefore = await container.read(remoteCartProvider(false).future);
+    final guestBefore = await container.read(
+      remoteCartProvider(false).future,
+    );
 
     expect(guestBefore.items, isEmpty);
     final callsBefore = cartRepository.getCalls;
 
-    await container
-        .read(authProvider.notifier)
-        .verifyOtp(phone: '0552222222', code: '123456');
+    await container.read(authProvider.notifier).verifyOtp(
+      phone: '0552222222',
+      code: '123456',
+    );
 
     await container.read(authProvider.notifier).logout();
 
-    final guestAfter = await container.read(remoteCartProvider(false).future);
+    final guestAfter = await container.read(
+      remoteCartProvider(false).future,
+    );
 
     expect(guestAfter.items, isEmpty);
-    expect(cartRepository.getCalls, greaterThan(callsBefore));
+    expect(
+      cartRepository.getCalls,
+      greaterThan(callsBefore),
+    );
     expect(container.read(authProvider), isA<Unauthenticated>());
     expect(container.read(currentUserProvider), isNull);
   });

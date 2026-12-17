@@ -23,6 +23,41 @@ class FakeCartRemoteDataSource extends CartRemoteDataSource {
   int? receivedProductId;
   int? receivedQuantity;
 
+  int? updatedCartItemId;
+  int? updatedProductId;
+  int? updatedQuantity;
+  int? deletedCartItemId;
+  bool cleared = false;
+  int reloadCalls = 0;
+
+  @override
+  Future<void> updateItem({
+    required int cartItemId,
+    required int productId,
+    required int quantity,
+    required bool isAuthenticated,
+  }) async {
+    updatedCartItemId = cartItemId;
+    updatedProductId = productId;
+    updatedQuantity = quantity;
+    receivedAuthentication = isAuthenticated;
+  }
+
+  @override
+  Future<void> deleteItem({
+    required int cartItemId,
+    required bool isAuthenticated,
+  }) async {
+    deletedCartItemId = cartItemId;
+    receivedAuthentication = isAuthenticated;
+  }
+
+  @override
+  Future<void> clearCart({required bool isAuthenticated}) async {
+    cleared = true;
+    receivedAuthentication = isAuthenticated;
+  }
+
   final CartModel model = CartModel.fromJson({
     'data': {
       'id': 5,
@@ -51,6 +86,7 @@ class FakeCartRemoteDataSource extends CartRemoteDataSource {
     required bool isAuthenticated,
   }) async {
     receivedAuthentication = isAuthenticated;
+    reloadCalls++;
     return model;
   }
 
@@ -122,6 +158,38 @@ void main() {
 
       expect(cart.subtotal, 120);
       expect(cart.items.first.productId, 3);
+    });
+
+    test('update forwards item ID, product ID, and absolute quantity', () async {
+      await repository.updateItem(
+        cartItemId: 5,
+        productId: 3,
+        quantity: 4,
+        isAuthenticated: true,
+      );
+
+      expect(dataSource.updatedCartItemId, 5);
+      expect(dataSource.updatedProductId, 3);
+      expect(dataSource.updatedQuantity, 4);
+      expect(dataSource.receivedAuthentication, isTrue);
+      expect(dataSource.reloadCalls, 1);
+    });
+
+    test('delete forwards item ID and refreshes cart', () async {
+      await repository.deleteItem(
+        cartItemId: 5,
+        isAuthenticated: false,
+      );
+
+      expect(dataSource.deletedCartItemId, 5);
+      expect(dataSource.reloadCalls, 1);
+    });
+
+    test('clear forwards request and refreshes cart', () async {
+      await repository.clearCart(isAuthenticated: false);
+
+      expect(dataSource.cleared, isTrue);
+      expect(dataSource.reloadCalls, 1);
     });
 
     test('domain cart items cannot be modified', () async {

@@ -15,35 +15,41 @@ class FakeCartRepository implements CartRepository {
   int getCalls = 0;
   int addCalls = 0;
   bool failNextAdd = false;
+  bool failNextUpdate = false;
+  int updateCalls = 0;
+  int deleteCalls = 0;
+  int clearCalls = 0;
+  int? lastCartItemId;
+  Cart? serverCart;
 
   Cart get emptyCart => Cart(
-        id: 5,
-        cartId: 5,
-        itemsCount: 0,
-        subtotal: 0,
-        items: [],
-      );
+    id: 5,
+    cartId: 5,
+    itemsCount: 0,
+    subtotal: 0,
+    items: [],
+  );
 
   Cart get populatedCart => Cart(
+    id: 5,
+    cartId: 5,
+    itemsCount: 1,
+    subtotal: 120,
+    items: [
+      const CartItem(
         id: 5,
-        cartId: 5,
-        itemsCount: 1,
-        subtotal: 120,
-        items: [
-          const CartItem(
-            id: 5,
-            productId: 3,
-            name: 'فحمات أمامية',
-            sku: 'BRAKE-PADS-FRONT-001',
-            partNumber: 'BP-F-001',
-            quantity: 1,
-            unitPrice: 120,
-            lineTotal: 120,
-            imageUrl: null,
-            stock: 25,
-          ),
-        ],
-      );
+        productId: 3,
+        name: 'فحمات أمامية',
+        sku: 'BRAKE-PADS-FRONT-001',
+        partNumber: 'BP-F-001',
+        quantity: 1,
+        unitPrice: 120,
+        lineTotal: 120,
+        imageUrl: null,
+        stock: 25,
+      ),
+    ],
+  );
 
   @override
   Future<Cart> getCart({
@@ -51,7 +57,65 @@ class FakeCartRepository implements CartRepository {
   }) async {
     getCalls++;
     lastAuthentication = isAuthenticated;
-    return emptyCart;
+    return serverCart ?? emptyCart;
+  }
+
+  @override
+  Future<Cart> updateItem({
+    required int cartItemId,
+    required int productId,
+    required int quantity,
+    required bool isAuthenticated,
+  }) async {
+    updateCalls++;
+    lastCartItemId = cartItemId;
+    lastQuantity = quantity;
+
+    if (failNextUpdate) {
+      failNextUpdate = false;
+      throw StateError('Failed to update');
+    }
+
+    serverCart = Cart(
+      id: 5,
+      cartId: 5,
+      itemsCount: quantity,
+      subtotal: quantity * 120,
+      items: [
+        CartItem(
+          id: cartItemId,
+          productId: productId,
+          name: 'فحمات أمامية',
+          sku: 'BRAKE-PADS-FRONT-001',
+          partNumber: 'BP-F-001',
+          quantity: quantity,
+          unitPrice: 120,
+          lineTotal: quantity * 120,
+          imageUrl: null,
+          stock: 25,
+        ),
+      ],
+    );
+
+    return serverCart!;
+  }
+
+  @override
+  Future<Cart> deleteItem({
+    required int cartItemId,
+    required bool isAuthenticated,
+  }) async {
+    deleteCalls++;
+    lastCartItemId = cartItemId;
+    serverCart = emptyCart;
+    return serverCart!;
+  }
+
+  @override
+  Future<Cart> clearCart({required bool isAuthenticated}) async {
+    clearCalls++;
+    serverCart = emptyCart;
+    return serverCart!;
   }
 
   @override
@@ -70,6 +134,7 @@ class FakeCartRepository implements CartRepository {
       throw StateError('Failed to add item');
     }
 
+    serverCart = populatedCart;
     return populatedCart;
   }
 }
@@ -204,6 +269,94 @@ void main() {
 
       expect(cart.items, isEmpty);
       expect(cart.subtotal, 0);
+    });
+
+    test('updateItem sends absolute quantity using cart item ID', () async {
+      final notifier = container.read(remoteCartProvider(false).notifier);
+
+      await notifier.addItem(productId: 3, quantity: 1);
+      await notifier.updateItem(
+        cartItemId: 5,
+        productId: 3,
+        quantity: 2,
+      );
+
+      final cart = container.read(
+        remoteCartProvider(false),
+      ).requireValue;
+
+      expect(repository.updateCalls, 1);
+      expect(repository.lastCartItemId, 5);
+      expect(repository.lastQuantity, 2);
+      expect(cart.items.single.quantity, 2);
+      expect(cart.subtotal, 240);
+    });
+
+    test('failed update preserves previous cart', () async {
+      final notifier = container.read(remoteCartProvider(false).notifier);
+
+      await notifier.addItem(productId: 3, quantity: 1);
+      repository.failNextUpdate = true;
+
+      await expectLater(
+        notifier.updateItem(
+          cartItemId: 5,
+          productId: 3,
+          quantity: 2,
+        ),
+        throwsStateError,
+      );
+
+      expect(
+        container.read(
+          remoteCartProvider(false),
+        ).requireValue.items.single.quantity,
+        1,
+      );
+    });
+
+    test('quantity beyond stock is rejected before API call', () async {
+      final notifier = container.read(remoteCartProvider(false).notifier);
+
+      await notifier.addItem(productId: 3, quantity: 1);
+
+      await expectLater(
+        notifier.updateItem(
+          cartItemId: 5,
+          productId: 3,
+          quantity: 26,
+        ),
+        throwsRangeError,
+      );
+
+      expect(repository.updateCalls, 0);
+    });
+
+    test('deleteItem removes product by item ID', () async {
+      final notifier = container.read(remoteCartProvider(false).notifier);
+
+      await notifier.addItem(productId: 3, quantity: 1);
+      await notifier.deleteItem(cartItemId: 5);
+
+      expect(repository.deleteCalls, 1);
+      expect(repository.lastCartItemId, 5);
+      expect(
+        container.read(remoteCartProvider(false)).requireValue.items,
+        isEmpty,
+      );
+    });
+
+    test('clearCart removes all products', () async {
+      final notifier = container.read(remoteCartProvider(false).notifier);
+
+      await notifier.addItem(productId: 3, quantity: 1);
+      await notifier.clearCart();
+
+      expect(repository.clearCalls, 1);
+      expect(
+        container.read(remoteCartProvider(false)).requireValue.items,
+        isEmpty,
+      );
     });
 
     test('reload fetches cart again', () async {

@@ -1,3 +1,4 @@
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -161,6 +162,64 @@ void main() {
         () => dataSource.addItem(
           productId: 0,
           quantity: 1,
+          isAuthenticated: false,
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  group('cart mutations', () {
+    test('PATCH uses cart item ID and absolute quantity for guests', () async {
+      await dataSource.updateItem(
+        cartItemId: 7,
+        productId: 3,
+        quantity: 4,
+        isAuthenticated: false,
+      );
+
+      expect(lastRequest.method, 'PATCH');
+      expect(lastRequest.path, '/cart/items/7');
+      expect(lastRequest.data, {'product_id': 3, 'qty': 4});
+      expect(lastRequest.headers['X-Guest-Token'], guestToken);
+    });
+
+    test('PATCH does not create guest token for signed-in users', () async {
+      await dataSource.updateItem(
+        cartItemId: 7,
+        productId: 3,
+        quantity: 4,
+        isAuthenticated: true,
+      );
+
+      expect(lastRequest.method, 'PATCH');
+      expect(lastRequest.headers.containsKey('X-Guest-Token'), isFalse);
+      expect(tokenGenerationCount, 0);
+    });
+
+    test('DELETE removes a single item by cart item ID', () async {
+      await dataSource.deleteItem(cartItemId: 7, isAuthenticated: false);
+
+      expect(lastRequest.method, 'DELETE');
+      expect(lastRequest.path, '/cart/items/7');
+      expect(lastRequest.headers['X-Guest-Token'], guestToken);
+    });
+
+    test('DELETE clear uses authenticated session without guest token', () async {
+      await dataSource.clearCart(isAuthenticated: true);
+
+      expect(lastRequest.method, 'DELETE');
+      expect(lastRequest.path, '/cart/clear');
+      expect(lastRequest.headers.containsKey('X-Guest-Token'), isFalse);
+      expect(tokenGenerationCount, 0);
+    });
+
+    test('PATCH rejects invalid quantity before network request', () async {
+      expect(
+        () => dataSource.updateItem(
+          cartItemId: 7,
+          productId: 3,
+          quantity: 0,
           isAuthenticated: false,
         ),
         throwsArgumentError,
