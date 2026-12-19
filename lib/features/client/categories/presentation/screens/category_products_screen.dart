@@ -132,7 +132,7 @@ class _CategoryProductsContentState
             context.push("/search");
           },
           icon: SvgPicture.asset(
-            "assets/icons/search-normal.svg",
+            "assets/icons/common/search.svg",
             width: 24,
             height: 24,
           ),
@@ -170,7 +170,7 @@ class _CategoryProductsContentState
                     hasScrollBody: false,
                     child: EmptyDataWidget(
                       text: "لا توجد منتجات",
-                      img: "assets/icons/Object.svg",
+                      img: "assets/icons/status/no-results.svg",
                     ),
                   )
 

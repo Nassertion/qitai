@@ -165,7 +165,7 @@ class VehicleFilterBottomSheet {
                                             Row(
                                               children: [
                                                 SvgPicture.asset(
-                                                  'assets/icons/Logo.svg.svg',
+                                                  'assets/icons/vehicles/nissan-logo.svg',
                                                   height: 20,
                                                   width: 24,
                                                 ),

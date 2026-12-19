@@ -313,7 +313,7 @@ class _ItemPrice extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 2),
-        SvgPicture.asset('assets/icons/SR.svg', width: 16, height: 16),
+        SvgPicture.asset('assets/icons/common/saudi-riyal.svg', width: 16, height: 16),
       ],
     );
   }

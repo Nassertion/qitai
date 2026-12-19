@@ -105,12 +105,12 @@ class UserCarCard extends StatelessWidget {
                       children: [
                         if (transmission != null)
                           _AttributeChip(
-                            icon: 'assets/icons/solar_transmission-linear.svg',
+                            icon: 'assets/icons/vehicles/manual-transmission.svg',
                             text: transmission,
                           ),
                         if (engine != null)
                           _AttributeChip(
-                            icon: 'assets/icons/Vector.svg',
+                            icon: 'assets/icons/vehicles/engine.svg',
                             text: '${engine}L',
                           ),
                       ],
@@ -169,7 +169,7 @@ class UserCarCard extends StatelessWidget {
                         behavior: HitTestBehavior.opaque,
                         onTap: onDelete,
                         child: SvgPicture.asset(
-                          'assets/icons/trash.svg',
+                          'assets/icons/common/trash.svg',
                           width: 20,
                           height: 20,
                           colorFilter: const ColorFilter.mode(

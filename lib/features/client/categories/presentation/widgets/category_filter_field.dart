@@ -66,14 +66,14 @@ class CategoryFilterField extends StatelessWidget {
                   onTap: onDelete,
                   customBorder: const CircleBorder(),
                   child: SvgPicture.asset(
-                    'assets/icons/close-circle.svg',
+                    'assets/icons/common/close-circle.svg',
                     height: 14,
                     width: 14,
                   ),
                 )
               else
                 SvgPicture.asset(
-                  'assets/icons/arrow-down.svg',
+                  'assets/icons/common/chevron-down.svg',
                   height: 14,
                   width: 14,
                 ),

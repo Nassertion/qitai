@@ -32,7 +32,7 @@ class ProfileCard extends StatelessWidget {
                 ],
               ),
               SvgPicture.asset(
-                "assets/icons/profile_icons/arrow-left.svg",
+                "assets/icons/profile/menu/chevron-left.svg",
                 width: 20,
                 height: 20,
               ),

@@ -81,7 +81,7 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
         );
       },
       child: const AddCar(
-        img: 'assets/icons/addCar.svg',
+        img: 'assets/icons/vehicles/add-car.svg',
         carName: 'اضف سيارتك',
       ),
     );
@@ -523,6 +523,6 @@ String getCategoryIcon(String name) {
     case 'التعليق':
       return 'assets/images/t3le8.png';
     default:
-      return 'assets/images/default.png';
+      return 'assets/images/placeholder.jpg';
   }
 }

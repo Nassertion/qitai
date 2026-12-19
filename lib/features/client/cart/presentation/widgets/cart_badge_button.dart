@@ -84,7 +84,7 @@ class CartBadgeButton extends StatelessWidget {
         onPressed: () => context.push('/cart/view'),
         icon: CartQuantityBadge(
           child: SvgPicture.asset(
-            'assets/icons/shopping-cart.svg',
+            'assets/icons/cart/shopping-cart.svg',
             width: 24,
             height: 24,
           ),

@@ -95,22 +95,22 @@ class _AddCarContentState extends ConsumerState<_AddCarContent> {
   static const List<CarAttributeOption> _engineOptions = [
     CarAttributeOption(
       title: '1.5L',
-      iconAsset: 'assets/icons/Vector.svg',
+      iconAsset: 'assets/icons/vehicles/engine.svg',
     ),
     CarAttributeOption(
       title: '2.0L Turbo',
-      iconAsset: 'assets/icons/Vector.svg',
+      iconAsset: 'assets/icons/vehicles/engine.svg',
     ),
   ];
 
   static const List<CarAttributeOption> _gearOptions = [
     CarAttributeOption(
       title: 'أوتوماتيك',
-      iconAsset: 'assets/icons/tabler_automatic-gearbox.svg',
+      iconAsset: 'assets/icons/vehicles/automatic-transmission.svg',
     ),
     CarAttributeOption(
       title: 'عادي',
-      iconAsset: 'assets/icons/solar_transmission-linear.svg',
+      iconAsset: 'assets/icons/vehicles/manual-transmission.svg',
     ),
   ];
 

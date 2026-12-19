@@ -107,6 +107,6 @@ String getIcon(String name) {
     case "التعليق":
       return "assets/images/cate/t3le8.png";
     default:
-      return "assets/images/cate/default.png";
+      return "assets/images/placeholder.jpg";
   }
 }

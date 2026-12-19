@@ -78,7 +78,7 @@ class ProfileScreen extends ConsumerWidget {
                       border: Border.all(color: AppColors.border),
                     ),
                     child: ProfileCard(
-                      img: 'assets/icons/user.svg',
+                      img: 'assets/icons/profile/user.svg',
                       title: currentUser.name.trim().isNotEmpty
                           ? currentUser.name
                           : 'المستخدم',
@@ -108,7 +108,7 @@ class ProfileScreen extends ConsumerWidget {
                         );
                       },
                       child: ProfileCard(
-                        icon: 'assets/icons/profile_icons/car.svg',
+                        icon: 'assets/icons/profile/menu/car.svg',
                         title: 'سياراتي',
                       ),
                     ),
@@ -117,38 +117,38 @@ class ProfileScreen extends ConsumerWidget {
                     InkWell(
                       onTap: () => context.push("/profile/adress"),
                       child: ProfileCard(
-                        icon: 'assets/icons/profile_icons/location.svg',
+                        icon: 'assets/icons/profile/menu/location.svg',
                         title: 'عناويني',
                       ),
                     ),
                     Divider(color: AppColors.border),
 
                     ProfileCard(
-                      icon: 'assets/icons/profile_icons/language.svg',
+                      icon: 'assets/icons/profile/menu/language.svg',
                       title: 'اللغة',
                     ),
                     Divider(color: AppColors.border),
 
                     ProfileCard(
-                      icon: 'assets/icons/profile_icons/info.svg',
+                      icon: 'assets/icons/profile/menu/info.svg',
                       title: 'من نحن ',
                     ),
                     Divider(color: AppColors.border),
 
                     ProfileCard(
-                      icon: 'assets/icons/profile_icons/Headset.svg',
+                      icon: 'assets/icons/profile/menu/support.svg',
                       title: 'مركز المساعدة',
                     ),
                     Divider(color: AppColors.border),
 
                     ProfileCard(
-                      icon: 'assets/icons/profile_icons/clipboard-text.svg',
+                      icon: 'assets/icons/profile/menu/clipboard.svg',
                       title: 'الشروط والاحكام',
                     ),
                     Divider(color: AppColors.border),
 
                     ProfileCard(
-                      icon: 'assets/icons/profile_icons/security-safe.svg',
+                      icon: 'assets/icons/profile/menu/security.svg',
                       title: 'سياسات التطبيق',
                     ),
                   ],
@@ -180,7 +180,7 @@ class ProfileScreen extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         SvgPicture.asset(
-                          'assets/icons/profile_icons/logout.svg',
+                          'assets/icons/profile/menu/logout.svg',
                         ),
                         w8,
                         Text(

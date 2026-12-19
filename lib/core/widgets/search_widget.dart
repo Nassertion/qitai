@@ -62,7 +62,7 @@ class SearchWidget extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(10),
                 child: SvgPicture.asset(
-                  "assets/icons/search-normal.svg",
+                  "assets/icons/common/search.svg",
                   width: 20,
                   height: 20,
                   fit: BoxFit.contain,
@@ -77,7 +77,7 @@ class SearchWidget extends StatelessWidget {
                 ? IconButton(
                     onPressed: onClear,
                     icon: SvgPicture.asset(
-                      "assets/icons/close-circle-search.svg",
+                      "assets/icons/common/clear-search.svg",
                       width: 20,
                       height: 20,
                       fit: BoxFit.contain,

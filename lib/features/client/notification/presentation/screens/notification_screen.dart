@@ -20,7 +20,7 @@ class NotificationScreen extends StatelessWidget {
               title: "يتوفر تحديث جديد للتطبيق",
               subtitle:
                   "قمنا بتحسين ميزة البحث وأيضًا بعض الميزات الأخرى، تأكد من تحديث التطبيق لآخر إصدار.",
-              img: "assets/icons/update.svg",
+              img: "assets/icons/notifications/order-update.svg",
               isNow: true,
             ),
 
@@ -30,7 +30,7 @@ class NotificationScreen extends StatelessWidget {
               title: "تم توصيل طلبك بنجاح",
               subtitle:
                   "قمنا بتحسين ميزة البحث وأيضًا بعض الميزات الأخرى، تأكد من تحديث التطبيق لآخر إصدار.",
-              img: "assets/icons/delivery.svg",
+              img: "assets/icons/notifications/delivery.svg",
               isNow: true,
             ),
 
@@ -40,7 +40,7 @@ class NotificationScreen extends StatelessWidget {
               title: "يتوفر تحديث جديد للتطبيق",
               subtitle:
                   "قمنا بتحسين ميزة البحث وأيضًا بعض الميزات الأخرى، تأكد من تحديث التطبيق لآخر إصدار.",
-              img: "assets/icons/update.svg",
+              img: "assets/icons/notifications/order-update.svg",
               isNow: false,
             ),
 

@@ -201,7 +201,7 @@ class _AllProductsContentState extends ConsumerState<_AllProductsContent> {
             context.push("/search");
           },
           icon: SvgPicture.asset(
-            "assets/icons/search-normal.svg",
+            "assets/icons/common/search.svg",
             width: 24,
             height: 24,
           ),
@@ -235,7 +235,7 @@ class _AllProductsContentState extends ConsumerState<_AllProductsContent> {
                   if (state.products.isEmpty) {
                     return const EmptyDataWidget(
                       text: "لا توجد منتجات",
-                      img: "assets/icons/Object.svg",
+                      img: "assets/icons/status/no-results.svg",
                     );
                   }
 

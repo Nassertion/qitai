@@ -52,14 +52,14 @@ class OrdersScreen extends StatelessWidget {
           children: [
             AppPagePadding(
               child: EmptyDataWidget(
-                img: "assets/icons/box.svg",
+                img: "assets/icons/status/empty-orders.svg",
                 text: "لاتوجد لديك طلبات حالية!",
                 buttonText: "اضافة طلب",
               ),
             ),
             AppPagePadding(
               child: EmptyDataWidget(
-                img: "assets/icons/record.svg",
+                img: "assets/icons/status/empty-order-history.svg",
                 text: "السجل فارغ حاليا قم بانشاء طلب",
                 buttonText: "اضافة طلب",
               ),

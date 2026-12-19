@@ -27,7 +27,7 @@ class EmptyDataWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           //in case no orders
           children: [
-            //"assets/icons/box.svg"
+            //"assets/icons/status/empty-orders.svg"
             SizedBox(height: 100, width: 130, child: SvgPicture.asset(img)),
             h16,
             Text(text, style: AppTextStyles.boldSubtitle),

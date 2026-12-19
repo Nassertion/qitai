@@ -49,21 +49,21 @@ class CarStatusDialog extends StatelessWidget {
     switch (type) {
       case CarDialogType.success:
         return SvgPicture.asset(
-          "assets/icons/car/tick-circle.svg",
+          "assets/icons/vehicles/status/success.svg",
           width: 60,
           height: 60,
         );
 
       case CarDialogType.error:
         return SvgPicture.asset(
-          "assets/icons/car/close-circle.svg",
+          "assets/icons/vehicles/status/error.svg",
           width: 60,
           height: 60,
         );
 
       case CarDialogType.warning:
         return SvgPicture.asset(
-          "assets/icons/car/warning.svg",
+          "assets/icons/vehicles/status/warning.svg",
           width: 60,
           height: 60,
         );

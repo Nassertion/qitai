@@ -47,7 +47,7 @@ class ProductInfoWidget extends StatelessWidget {
                 ),
               ),
               w2,
-              SvgPicture.asset("assets/icons/SR.svg"),
+              SvgPicture.asset("assets/icons/common/saudi-riyal.svg"),
             ],
           ),
           Divider(color: AppColors.border),

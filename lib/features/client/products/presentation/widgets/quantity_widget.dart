@@ -167,7 +167,7 @@ class _QuantityWidgetState extends State<QuantityWidget> {
                   style: AppTextStyles.boldBody,
                 ),
                 const SizedBox(width: 4),
-                SvgPicture.asset('assets/icons/SR.svg', width: 20, height: 20),
+                SvgPicture.asset('assets/icons/common/saudi-riyal.svg', width: 20, height: 20),
                 const SizedBox(width: 6),
                 Text(
                   '(شامل الضريبة)',

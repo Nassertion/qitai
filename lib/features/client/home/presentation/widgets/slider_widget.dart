@@ -13,9 +13,9 @@ class _ClientBannerSliderState extends State<ClientBannerSlider> {
   final PageController _controller = PageController();
 
   final List<String> banners = [
-    'assets/icons/Ad1.svg',
-    'assets/icons/Ad1.svg',
-    'assets/icons/Ad1.svg',
+    'assets/images/banners/home-promo.svg',
+    'assets/images/banners/home-promo.svg',
+    'assets/images/banners/home-promo.svg',
   ];
 
   @override

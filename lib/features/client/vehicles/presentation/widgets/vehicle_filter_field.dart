@@ -53,10 +53,10 @@ class VehicleFilterField extends StatelessWidget {
               isSelectedStyle
                   ? GestureDetector(
                       onTap: onDelete,
-                      child: SvgPicture.asset("assets/icons/close-circle.svg"),
+                      child: SvgPicture.asset("assets/icons/common/close-circle.svg"),
                     )
                   : SvgPicture.asset(
-                      "assets/icons/arrow-down.svg",
+                      "assets/icons/common/chevron-down.svg",
                       height: 16,
                       width: 16,
                     ),

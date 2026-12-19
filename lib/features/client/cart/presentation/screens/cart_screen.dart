@@ -178,7 +178,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
           if (cart.items.isEmpty) {
             return const AppPagePadding(
               child: EmptyDataWidget(
-                img: 'assets/icons/cart.svg',
+                img: 'assets/icons/status/empty-cart.svg',
                 text: 'لاتوجد منتجات في السلة!',
                 buttonText: 'اضافة للسلة',
               ),
@@ -325,7 +325,7 @@ class _CartSubtotalBar extends StatelessWidget {
               ),
               const SizedBox(width: 2),
               SvgPicture.asset(
-                'assets/icons/SR.svg',
+                'assets/icons/common/saudi-riyal.svg',
                 width: 16,
                 height: 16,
               ),

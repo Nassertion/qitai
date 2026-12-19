@@ -62,7 +62,7 @@ class CartSuccessNotice {
                         ),
                         const SizedBox(width: 2),
                         SvgPicture.asset(
-                          'assets/icons/SR.svg',
+                          'assets/icons/common/saudi-riyal.svg',
                           width: 16,
                           height: 16,
                           colorFilter: const ColorFilter.mode(

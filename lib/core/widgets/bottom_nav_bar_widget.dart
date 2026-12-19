@@ -5,17 +5,17 @@ import 'package:qitai/core/constants/text_styles.dart';
 import 'package:qitai/features/client/cart/presentation/widgets/cart_badge_button.dart';
 
 const List<String> inactiveIcons = [
-  "assets/icons/bottom_nav_bar_icons/inactive/home.svg",
-  "assets/icons/bottom_nav_bar_icons/inactive/box.svg",
-  "assets/icons/bottom_nav_bar_icons/inactive/shopping-cart.svg",
-  "assets/icons/bottom_nav_bar_icons/inactive/profile.svg",
+  "assets/icons/navigation/inactive/home.svg",
+  "assets/icons/navigation/inactive/box.svg",
+  "assets/icons/navigation/inactive/shopping-cart.svg",
+  "assets/icons/navigation/inactive/profile.svg",
 ];
 
 const List<String> activeIcons = [
-  "assets/icons/bottom_nav_bar_icons/active/home.svg",
-  "assets/icons/bottom_nav_bar_icons/active/box.svg",
-  "assets/icons/bottom_nav_bar_icons/active/shopping-cart.svg",
-  "assets/icons/bottom_nav_bar_icons/active/profile.svg",
+  "assets/icons/navigation/active/home.svg",
+  "assets/icons/navigation/active/box.svg",
+  "assets/icons/navigation/active/shopping-cart.svg",
+  "assets/icons/navigation/active/profile.svg",
 ];
 
 const List<String> navTitle = [

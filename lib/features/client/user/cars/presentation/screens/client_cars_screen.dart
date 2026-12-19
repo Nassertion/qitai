@@ -255,7 +255,7 @@ class _ClientCarsScreenState
           data: (cars) {
             if (cars.isEmpty) {
               return EmptyDataWidget(
-                img: 'assets/icons/profile_screens/noCar.svg',
+                img: 'assets/icons/profile/cars/empty-car.svg',
                 text: 'ليس لديك سيارات حاليًا!',
                 buttonText: 'إضافة سيارة',
                 onButtonPressed: () => _openAddCar(context),

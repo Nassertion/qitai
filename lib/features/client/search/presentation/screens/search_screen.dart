@@ -174,7 +174,7 @@ class _SearchContentState extends ConsumerState<_SearchContent> {
                       padding: EdgeInsets.only(bottom: 100),
                       child: EmptyDataWidget(
                         text: "لاتوجد نتائج في البحث!",
-                        img: "assets/icons/Object.svg",
+                        img: "assets/icons/status/no-results.svg",
                       ),
                     );
                   }

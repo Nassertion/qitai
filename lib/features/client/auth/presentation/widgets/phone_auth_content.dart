@@ -203,7 +203,7 @@ class _PhoneAuthContentState extends ConsumerState<PhoneAuthContent> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 SvgPicture.asset(
-                  'assets/icons/google.svg',
+                  'assets/icons/auth/google.svg',
                 ),
                 w12,
                 Text(

@@ -50,7 +50,7 @@ class NoInternetWidget extends ConsumerWidget {
                     child: Row(
                       children: [
                         SvgPicture.asset(
-                          'assets/icons/offline.svg',
+                          'assets/icons/status/offline.svg',
                           height: 20,
                           width: 20,
                         ),
@@ -82,7 +82,7 @@ class NoInternetWidget extends ConsumerWidget {
                       ),
                       w4,
                       SvgPicture.asset(
-                        "assets/icons/refresh.svg",
+                        "assets/icons/common/refresh.svg",
                         height: 20,
                         width: 20,
                       ),

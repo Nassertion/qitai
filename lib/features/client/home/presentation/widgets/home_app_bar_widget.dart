@@ -39,7 +39,7 @@ class HomeAppBarWidget extends ConsumerWidget implements PreferredSizeWidget {
             child: Padding(
               padding: const EdgeInsets.only(right: 16),
               child: SvgPicture.asset(
-                'assets/icons/location-add.svg',
+                'assets/icons/common/add-location.svg',
                 width: 24,
                 height: 24,
               ),
@@ -80,7 +80,7 @@ class HomeAppBarWidget extends ConsumerWidget implements PreferredSizeWidget {
                   InkWell(
                     onTap: () => context.push('/notifications'),
                     child: SvgPicture.asset(
-                      'assets/icons/notification-bing.svg',
+                      'assets/icons/notifications/bell.svg',
                       width: 24,
                       height: 24,
                     ),
