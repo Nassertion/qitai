@@ -1,152 +1,202 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:qitai/core/constants/colors.dart';
-import 'package:qitai/core/constants/spaces.dart';
 import 'package:qitai/core/constants/text_styles.dart';
 
+/// A bottom sheet that keeps edits local until the user confirms.
 class QuantityWidget extends StatefulWidget {
-  final int initialQuantity;
+  const QuantityWidget({
+    super.key,
+    required this.initialQuantity,
+    required this.maxQuantity,
+    required this.unitPrice,
+    required this.onConfirm,
+  });
 
-  const QuantityWidget({super.key, required this.initialQuantity});
+  final int initialQuantity;
+  final int maxQuantity;
+  final int unitPrice;
+  final Future<void> Function(int quantity) onConfirm;
 
   @override
   State<QuantityWidget> createState() => _QuantityWidgetState();
 }
 
 class _QuantityWidgetState extends State<QuantityWidget> {
-  static const int maxQuantity = 10000;
-
-  late final TextEditingController _controller;
+  late int _quantity;
+  bool _saving = false;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController(
-      text: widget.initialQuantity.toString(),
-    );
+    _quantity = widget.initialQuantity;
+    _validate();
   }
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+  void _validate() {
+    _error = _quantity > widget.maxQuantity
+        ? 'عفوًا، الكمية المدخلة غير متوفرة حاليًا.'
+        : null;
   }
 
-  void _saveQuantity() {
-    final text = _controller.text.trim();
-    final value = int.tryParse(text);
+  void _change(int delta) {
+    if (_saving) return;
 
-    if (value != null && value >= 1 && value <= maxQuantity) {
-      Navigator.pop(context, value);
-    } else {
-      Navigator.pop(context, widget.initialQuantity);
+    setState(() {
+      _quantity = (_quantity + delta).clamp(1, 999999).toInt();
+      _validate();
+    });
+  }
+
+  Future<void> _confirm() async {
+    if (_saving || _error != null || widget.maxQuantity < 1) {
+      return;
     }
-  }
 
-  void _cancel() {
-    Navigator.pop(context, widget.initialQuantity);
+    setState(() => _saving = true);
+
+    try {
+      await widget.onConfirm(_quantity);
+
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _error = 'تعذر حفظ الكمية، حاول مرة أخرى.';
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: Theme.of(context).copyWith(
-        textSelectionTheme: const TextSelectionThemeData(
-          cursorColor: AppColors.actionText,
-          selectionHandleColor: AppColors.actionText,
-          selectionColor: Color(0x1F2196F3),
-        ),
-      ),
-      child: Container(
-        width: 270,
-        padding: const EdgeInsets.only(top: 16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          color: AppColors.inputFieldAndCards,
-        ),
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  vertical: 12,
-                  horizontal: 12,
+            Container(
+              width: 70,
+              height: 5,
+              decoration: BoxDecoration(
+                color: AppColors.disabledText,
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: IconButton(
+                tooltip: 'إغلاق',
+                icon: const Icon(Icons.close),
+                onPressed: _saving ? null : () => Navigator.pop(context),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'الكمية المطلوبة',
+              style: AppTextStyles.boldSubtitle.copyWith(
+                color: AppColors.primaryText,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'ادخل العدد الذي ترغب في شرائه',
+              style: AppTextStyles.regularBody.copyWith(
+                color: AppColors.secondaryText,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Container(
+              height: 56,
+              decoration: BoxDecoration(
+                color: AppColors.inputFieldAndCards,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: _error == null
+                      ? AppColors.border
+                      : AppColors.errorText,
                 ),
-                decoration: BoxDecoration(
-                  color: AppColors.inputFieldAndCards,
-                  border: Border.all(color: AppColors.border),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      "الكمية",
-                      style: AppTextStyles.semiBoldOverline.copyWith(
-                        color: AppColors.secondaryText,
-                      ),
-                    ),
-                    h4,
-                    TextField(
-                      controller: _controller,
-                      autofocus: true,
-                      keyboardType: TextInputType.number,
-                      textInputAction: TextInputAction.done,
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.boldBody.copyWith(
-                        color: AppColors.primaryText,
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(4),
-                      ],
-                      decoration: const InputDecoration(
-                        border: InputBorder.none,
-                        isCollapsed: true,
-                      ),
-                      onSubmitted: (_) => _saveQuantity(),
-                    ),
-                  ],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  IconButton(
+                    tooltip: 'زيادة الكمية',
+                    onPressed: _saving ? null : () => _change(1),
+                    icon: const Icon(Icons.add),
+                  ),
+                  Text('$_quantity', style: AppTextStyles.semiBoldBody),
+                  IconButton(
+                    tooltip: 'تقليل الكمية',
+                    onPressed: _saving || _quantity <= 1
+                        ? null
+                        : () => _change(-1),
+                    icon: const Icon(Icons.remove),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 22,
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  _error ?? '',
+                  style: AppTextStyles.regularOverline.copyWith(
+                    color: AppColors.errorText,
+                  ),
                 ),
               ),
             ),
-            const SizedBox(height: 16),
-            Divider(color: AppColors.border, height: 1, thickness: 1),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                const Text('الإجمالي: ', style: AppTextStyles.regularBody),
+                Text(
+                  '${_quantity * widget.unitPrice}',
+                  style: AppTextStyles.boldBody,
+                ),
+                const SizedBox(width: 4),
+                SvgPicture.asset('assets/icons/SR.svg', width: 20, height: 20),
+                const SizedBox(width: 6),
+                Text(
+                  '(شامل الضريبة)',
+                  style: AppTextStyles.regularCaption.copyWith(
+                    color: AppColors.blueText,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
             SizedBox(
-              height: 48,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: InkWell(
-                      onTap: _cancel,
-                      child: Center(
-                        child: Text(
-                          "تراجع",
-                          style: AppTextStyles.regularBody.copyWith(
-                            color: AppColors.actionText,
-                          ),
-                        ),
-                      ),
-                    ),
+              width: double.infinity,
+              height: 54,
+              child: FilledButton(
+                onPressed: _saving || _error != null || widget.maxQuantity < 1
+                    ? null
+                    : _confirm,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primaryButton,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
                   ),
-                  Container(width: 1, color: AppColors.border),
-                  Expanded(
-                    child: InkWell(
-                      onTap: _saveQuantity,
-                      child: Center(
-                        child: Text(
-                          "التالي",
-                          style: AppTextStyles.boldBody.copyWith(
-                            color: AppColors.actionText,
-                          ),
-                        ),
-                      ),
-                    ),
+                ),
+                child: Text(
+                  _saving ? 'جارٍ الحفظ...' : 'تأكيد',
+                  style: AppTextStyles.boldBody.copyWith(
+                    color: AppColors.whiteText,
                   ),
-                ],
+                ),
               ),
             ),
           ],

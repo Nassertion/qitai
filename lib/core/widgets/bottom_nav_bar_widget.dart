@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:qitai/core/constants/colors.dart';
 import 'package:qitai/core/constants/text_styles.dart';
+import 'package:qitai/features/client/cart/presentation/widgets/cart_badge_button.dart';
 
 const List<String> inactiveIcons = [
   "assets/icons/bottom_nav_bar_icons/inactive/home.svg",
@@ -17,7 +18,12 @@ const List<String> activeIcons = [
   "assets/icons/bottom_nav_bar_icons/active/profile.svg",
 ];
 
-const List<String> navTitle = ["الرئيسية", "طلباتي", "سلتي", "حسابي"];
+const List<String> navTitle = [
+  "الرئيسية",
+  "طلباتي",
+  "سلتي",
+  "حسابي",
+];
 
 class BottomFloatingNavBar extends StatelessWidget {
   final int selected;
@@ -61,9 +67,20 @@ class BottomFloatingNavBar extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    SvgPicture.asset(
-                      isSelected ? activeIcons[index] : inactiveIcons[index],
-                    ),
+                    if (index == 2)
+                      CartQuantityBadge(
+                        child: SvgPicture.asset(
+                          isSelected
+                              ? activeIcons[index]
+                              : inactiveIcons[index],
+                        ),
+                      )
+                    else
+                      SvgPicture.asset(
+                        isSelected
+                            ? activeIcons[index]
+                            : inactiveIcons[index],
+                      ),
                     Text(
                       navTitle[index],
                       style: isSelected

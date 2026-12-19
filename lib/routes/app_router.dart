@@ -17,19 +17,15 @@ import 'package:qitai/features/client/user/account/presentation/screens/profile_
 import 'package:qitai/features/client/notification/presentation/screens/notification_screen.dart';
 import 'package:qitai/features/client/search/presentation/screens/search_screen.dart';
 
-final GlobalKey<NavigatorState> rootNavigatorKey =
-    GlobalKey<NavigatorState>();
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
-final GlobalKey<NavigatorState> shellNavigatorKey =
-    GlobalKey<NavigatorState>();
+final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
 
 final GoRouter appRouter = GoRouter(
   navigatorKey: rootNavigatorKey,
   initialLocation: '/',
   errorBuilder: (context, state) {
-    return const _RouteFallbackScreen(
-      message: 'الصفحة المطلوبة غير متاحة.',
-    );
+    return const _RouteFallbackScreen(message: 'الصفحة المطلوبة غير متاحة.');
   },
   routes: <RouteBase>[
     ShellRoute(
@@ -46,69 +42,61 @@ final GoRouter appRouter = GoRouter(
           path: '/orders',
           builder: (context, state) => const OrdersScreen(),
         ),
-        GoRoute(
-          path: '/cart',
-          builder: (context, state) => const CartScreen(),
-        ),
+        GoRoute(path: '/cart', builder: (context, state) => const CartScreen()),
         GoRoute(
           path: '/profile',
           builder: (context, state) => const ProfileScreen(),
         ),
       ],
     ),
+
+    // A separate cart route on the root Navigator.
+    // Reuses the existing shell UI without pushing
+    // another route into the ShellRoute Navigator.
+    GoRoute(
+      path: '/cart/view',
+      builder: (context, state) =>
+          const MainShellScreen(child: CartScreen(showBackButton: true)),
+    ),
+
     GoRoute(
       path: '/profile/edit',
       builder: (context, state) => const EditProfileScreen(),
     ),
     GoRoute(
       path: '/profile/adress',
-      builder: (context, state) =>
-          const ClientAddressesScreen(),
+      builder: (context, state) => const ClientAddressesScreen(),
     ),
     GoRoute(
       path: '/profile/cars',
-      builder: (context, state) =>
-          const ClientCarsScreen(),
+      builder: (context, state) => const ClientCarsScreen(),
     ),
     GoRoute(
       path: '/profile/addCar',
       builder: (context, state) => AddCarScreen(
-        car: state.extra is UserCar
-            ? state.extra as UserCar
-            : null,
+        car: state.extra is UserCar ? state.extra as UserCar : null,
       ),
     ),
     GoRoute(
       path: '/notifications',
-      builder: (context, state) =>
-          const NotificationScreen(),
+      builder: (context, state) => const NotificationScreen(),
     ),
     GoRoute(
       path: '/categories',
-      builder: (context, state) =>
-          const CategoriesScreen(),
+      builder: (context, state) => const CategoriesScreen(),
     ),
-    GoRoute(
-      path: '/search',
-      builder: (context, state) =>
-          const SearchScreen(),
-    ),
+    GoRoute(path: '/search', builder: (context, state) => const SearchScreen()),
     GoRoute(
       path: '/products',
-      builder: (context, state) =>
-          const AllProductsScreen(),
+      builder: (context, state) => const AllProductsScreen(),
     ),
     GoRoute(
       path: '/product/:id',
       builder: (context, state) {
-        final productId = int.tryParse(
-          state.pathParameters['id'] ?? '',
-        );
+        final productId = int.tryParse(state.pathParameters['id'] ?? '');
 
         if (productId == null) {
-          return const _RouteFallbackScreen(
-            message: 'رابط المنتج غير صالح.',
-          );
+          return const _RouteFallbackScreen(message: 'رابط المنتج غير صالح.');
         }
 
         return ProductDetailsScreen(id: productId);
@@ -117,39 +105,29 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/categories/:id',
       builder: (context, state) {
-        final categoryId = int.tryParse(
-          state.pathParameters['id'] ?? '',
-        );
+        final categoryId = int.tryParse(state.pathParameters['id'] ?? '');
 
         if (categoryId == null) {
-          return const _RouteFallbackScreen(
-            message: 'رابط التصنيف غير صالح.',
-          );
+          return const _RouteFallbackScreen(message: 'رابط التصنيف غير صالح.');
         }
 
         final queryName = state.uri.queryParameters['name'];
         final extra = state.extra;
 
-        final name = queryName != null &&
-                queryName.trim().isNotEmpty
+        final name = queryName != null && queryName.trim().isNotEmpty
             ? queryName
             : extra is String && extra.trim().isNotEmpty
-                ? extra
-                : 'التصنيف';
+            ? extra
+            : 'التصنيف';
 
-        return CategoryProductsScreen(
-          id: categoryId,
-          name: name,
-        );
+        return CategoryProductsScreen(id: categoryId, name: name);
       },
     ),
   ],
 );
 
 class _RouteFallbackScreen extends StatelessWidget {
-  const _RouteFallbackScreen({
-    this.message = 'حدث خطأ أثناء فتح الصفحة.',
-  });
+  const _RouteFallbackScreen({this.message = 'حدث خطأ أثناء فتح الصفحة.'});
 
   final String message;
 
@@ -163,15 +141,9 @@ class _RouteFallbackScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.error_outline,
-                  size: 48,
-                ),
+                const Icon(Icons.error_outline, size: 48),
                 const SizedBox(height: 16),
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                ),
+                Text(message, textAlign: TextAlign.center),
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: () => context.go('/'),

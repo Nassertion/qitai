@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:go_router/go_router.dart';
 import 'package:qitai/core/constants/colors.dart';
-import 'package:qitai/core/constants/spaces.dart';
 import 'package:qitai/core/constants/text_styles.dart';
-import 'package:qitai/core/widgets/button_widget.dart';
 import 'package:qitai/core/widgets/page_padding.dart';
 import 'package:qitai/features/client/auth/presentation/providers/auth_notifier.dart';
 import 'package:qitai/features/client/auth/presentation/providers/auth_state.dart';
+import 'package:qitai/features/client/cart/domain/entities/cart_item.dart';
 import 'package:qitai/features/client/cart/presentation/providers/remote_cart_notifier.dart';
 import 'package:qitai/features/client/cart/presentation/widgets/cart_success_notice.dart';
 import 'package:qitai/features/client/products/domain/entities/product_detail.dart';
@@ -23,68 +22,24 @@ class AddToCartSection extends ConsumerStatefulWidget {
 }
 
 class _AddToCartSectionState extends ConsumerState<AddToCartSection> {
-  int quantity = 1;
-  bool isAdding = false;
+  int _requestedQuantity = 1;
+  bool _busy = false;
 
-  void increaseQuantity() {
-    setState(() {
-      quantity++;
-    });
-  }
+  Future<void> _add(bool isAuthenticated, int quantity) async {
+    if (_busy) return;
 
-  void decreaseQuantity() {
-    if (quantity <= 1) return;
-
-    setState(() {
-      quantity--;
-    });
-  }
-
-  Future<void> openQuantityDialog() async {
-    final result = await showDialog<int>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-        child: QuantityWidget(initialQuantity: quantity),
-      ),
-    );
-
-    if (!mounted) return;
-
-    if (result != null && result > 0) {
-      setState(() {
-        quantity = result;
-      });
-    }
-  }
-
-  Future<void> addToCart() async {
-    if (isAdding) return;
-
-    setState(() {
-      isAdding = true;
-    });
-
-    final product = widget.product;
+    setState(() => _busy = true);
 
     try {
-      final isAuthenticated = ref.read(authProvider) is Authenticated;
       await ref
           .read(remoteCartProvider(isAuthenticated).notifier)
-          .addItem(productId: product.id, quantity: quantity);
+          .addItem(productId: widget.product.id, quantity: quantity);
 
       if (!mounted) return;
 
-      final cart = await ref.read(remoteCartProvider(isAuthenticated).future);
-      if (!mounted) return;
+      setState(() => _requestedQuantity = 1);
 
-      CartSuccessNotice.show(
-        context,
-        message: 'تمت الإضافة إلى السلة! الإجمالي:',
-        subtotal: cart.subtotal,
-      );
+      CartSuccessNotice.show(context, message: 'تمت إضافة المنتج إلى السلة');
     } catch (_) {
       if (!mounted) return;
 
@@ -95,84 +50,290 @@ class _AddToCartSectionState extends ConsumerState<AddToCartSection> {
       );
     } finally {
       if (mounted) {
-        setState(() {
-          isAdding = false;
-        });
+        setState(() => _busy = false);
       }
     }
   }
 
+  Future<void> _editQuantity({
+    required bool isAuthenticated,
+    required CartItem? item,
+    required int initialQuantity,
+    required int stock,
+  }) async {
+    if (_busy) return;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.inputFieldAndCards,
+      isScrollControlled: true,
+      showDragHandle: false,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      ),
+      builder: (_) => QuantityWidget(
+        initialQuantity: initialQuantity,
+        maxQuantity: stock,
+        unitPrice: widget.product.price,
+        onConfirm: (quantity) async {
+          if ((ref.read(authProvider) is Authenticated) != isAuthenticated) {
+            throw StateError('Cart session changed.');
+          }
+
+          if (item == null) {
+            // Choosing a quantity for a product not yet in the cart.
+            if (mounted) {
+              setState(() => _requestedQuantity = quantity);
+            }
+            return;
+          }
+
+          final notifier = ref.read(
+            remoteCartProvider(isAuthenticated).notifier,
+          );
+
+          final latestCart = await ref.read(
+            remoteCartProvider(isAuthenticated).future,
+          );
+
+          final latestItem = latestCart.items
+              .where((entry) => entry.productId == widget.product.id)
+              .firstOrNull;
+
+          if (latestItem == null) {
+            throw StateError('Product was removed from cart.');
+          }
+
+          if (quantity != latestItem.quantity) {
+            await notifier.updateItem(
+              cartItemId: latestItem.id,
+              productId: widget.product.id,
+              quantity: quantity,
+            );
+          }
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final authState = ref.watch(authProvider);
+    final ready = authState is! AuthInitial;
+    final isAuthenticated = authState is Authenticated;
+
+    final cartAsync = ready
+        ? ref.watch(remoteCartProvider(isAuthenticated))
+        : null;
+
+    final cart = cartAsync?.asData?.value;
+
+    final item = cart?.items
+        .where((entry) => entry.productId == widget.product.id)
+        .firstOrNull;
+
+    final hasCartError = ready && cartAsync != null && cartAsync.hasError;
+
+    final loading = !ready || (cart == null && !hasCartError);
+
+    final stock = item == null
+        ? widget.product.stock
+        : item.stock < widget.product.stock
+        ? item.stock
+        : widget.product.stock;
+
+    final quantity = item?.quantity ?? _requestedQuantity;
+
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: AppColors.border)),
+        color: AppColors.backgroundColor,
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: AppPagePadding(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            if (item != null) ...[
+              Text(
+                'في سلتك ${item.quantity} من هذا المنتج',
+                style: AppTextStyles.regularOverline.copyWith(
+                  color: AppColors.primaryText,
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+
+            if (hasCartError)
+              TextButton(
+                onPressed: () =>
+                    ref.invalidate(remoteCartProvider(isAuthenticated)),
+                child: const Text('تعذر تحميل السلة — إعادة المحاولة'),
+              ),
+
+            Row(
+              children: [
+                Expanded(
+                  flex: 13,
+                  child: _QuantitySelector(
+                    quantity: quantity,
+                    enabled: !_busy && !loading && !hasCartError && stock > 0,
+                    onPlus: () {
+                      if (item != null) {
+                        _editQuantity(
+                          isAuthenticated: isAuthenticated,
+                          item: item,
+                          initialQuantity: quantity + 1,
+                          stock: stock,
+                        );
+                      } else {
+                        setState(() => _requestedQuantity++);
+                      }
+                    },
+                    onMinus: () {
+                      if (quantity <= 1) return;
+
+                      if (item != null) {
+                        _editQuantity(
+                          isAuthenticated: isAuthenticated,
+                          item: item,
+                          initialQuantity: quantity - 1,
+                          stock: stock,
+                        );
+                      } else {
+                        setState(() => _requestedQuantity--);
+                      }
+                    },
+                    onQuantityTap: () => _editQuantity(
+                      isAuthenticated: isAuthenticated,
+                      item: item,
+                      initialQuantity: quantity,
+                      stock: stock,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 19,
+                  child: SizedBox(
+                    height: 50,
+                    child: item != null
+                        ? OutlinedButton(
+                            onPressed: () => context.go('/cart'),
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(
+                                color: AppColors.primaryButton,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            child: Text(
+                              'الذهاب للسلة',
+                              style: AppTextStyles.boldBody.copyWith(
+                                color: AppColors.primaryButton,
+                              ),
+                            ),
+                          )
+                        : ElevatedButton(
+                            onPressed:
+                                _busy ||
+                                    loading ||
+                                    hasCartError ||
+                                    stock < 1 ||
+                                    quantity > stock
+                                ? null
+                                : () => _add(isAuthenticated, quantity),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primaryButton,
+                              foregroundColor: AppColors.whiteText,
+                              disabledBackgroundColor: AppColors.disabledButton,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            child: Text(
+                              _busy ? 'جارٍ الإضافة...' : 'أضف للسلة',
+                              style: AppTextStyles.boldBody.copyWith(
+                                color: AppColors.whiteText,
+                              ),
+                            ),
+                          ),
+                  ),
+                ),
+              ],
+            ),
+
+            if (item == null && quantity > stock && !loading && !hasCartError)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  'الكمية المطلوبة غير متوفرة حاليًا',
+                  style: AppTextStyles.regularOverline.copyWith(
+                    color: AppColors.errorText,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _QuantitySelector extends StatelessWidget {
+  const _QuantitySelector({
+    required this.quantity,
+    required this.enabled,
+    required this.onPlus,
+    required this.onMinus,
+    required this.onQuantityTap,
+  });
+
+  final int quantity;
+  final bool enabled;
+  final VoidCallback onPlus;
+  final VoidCallback onMinus;
+  final VoidCallback onQuantityTap;
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        border: Border.symmetric(
-          horizontal: BorderSide(color: AppColors.border),
-        ),
-        color: AppColors.backgroundColor,
+      height: 50,
+      decoration: BoxDecoration(
+        color: AppColors.inputFieldAndCards,
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(16),
       ),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: AppPagePadding(
-        child: Row(
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border),
-                color: AppColors.inputFieldAndCards,
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: isAdding ? null : decreaseQuantity,
-                    child: const SizedBox(
-                      width: 32,
-                      height: 32,
-                      child: Center(child: Icon(Icons.remove, size: 18)),
-                    ),
-                  ),
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: isAdding ? null : openQuantityDialog,
-                    child: SizedBox(
-                      width: 36,
-                      height: 32,
-                      child: Center(
-                        child: Text(
-                          '$quantity',
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.mediumOverline.copyWith(
-                            color: AppColors.primaryText,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: isAdding ? null : increaseQuantity,
-                    child: const SizedBox(
-                      width: 32,
-                      height: 32,
-                      child: Center(child: Icon(Icons.add, size: 18)),
-                    ),
-                  ),
-                ],
+      child: Row(
+        children: [
+          Expanded(
+            child: IconButton(
+              tooltip: 'زيادة',
+              onPressed: enabled ? onPlus : null,
+              icon: const Icon(Icons.add),
+              padding: EdgeInsets.zero,
+            ),
+          ),
+          Expanded(
+            child: InkWell(
+              onTap: enabled ? onQuantityTap : null,
+              child: Center(
+                child: Text('$quantity', style: AppTextStyles.semiBoldBody),
               ),
             ),
-            w12,
-            Expanded(
-              child: ButtonWidget(
-                text: isAdding ? 'جارٍ الإضافة...' : 'أضف للسلة',
-                enabled: !isAdding,
-                onPressed: addToCart,
-              ),
+          ),
+          Expanded(
+            child: IconButton(
+              tooltip: 'نقصان',
+              onPressed: enabled && quantity > 1 ? onMinus : null,
+              icon: const Icon(Icons.remove),
+              padding: EdgeInsets.zero,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

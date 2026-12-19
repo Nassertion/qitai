@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qitai/core/constants/spaces.dart';
 import 'package:qitai/core/widgets/app_bar_widget.dart';
@@ -35,7 +34,8 @@ class _SearchContent extends ConsumerStatefulWidget {
   const _SearchContent();
 
   @override
-  ConsumerState<_SearchContent> createState() => _SearchContentState();
+  ConsumerState<_SearchContent> createState() =>
+      _SearchContentState();
 }
 
 class _SearchContentState extends ConsumerState<_SearchContent> {
@@ -82,12 +82,9 @@ class _SearchContentState extends ConsumerState<_SearchContent> {
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: CustomAppbar(
+      appBar: const CustomAppbar(
         title: "البحث",
-        action: Container(
-          padding: const EdgeInsets.all(16),
-          child: SvgPicture.asset("assets/icons/shopping-cart.svg"),
-        ),
+        showCartBadge: true,
       ),
       body: AppPagePadding(
         child: Column(
@@ -137,9 +134,12 @@ class _SearchContentState extends ConsumerState<_SearchContent> {
                   if (state.products.isNotEmpty) {
                     return ListView.separated(
                       controller: _scrollController,
-                      padding: const EdgeInsets.only(top: 8, bottom: 16),
-                      itemCount:
-                          state.products.length + (state.isLoadingMore ? 1 : 0),
+                      padding: const EdgeInsets.only(
+                        top: 8,
+                        bottom: 16,
+                      ),
+                      itemCount: state.products.length +
+                          (state.isLoadingMore ? 1 : 0),
                       separatorBuilder: (_, index) {
                         if (index >= state.products.length - 1) {
                           return const SizedBox.shrink();

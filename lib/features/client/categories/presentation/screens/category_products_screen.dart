@@ -30,15 +30,23 @@ class CategoryProductsScreen extends StatelessWidget {
     return ProviderScope(
       overrides: [
         vehicleProvider.overrideWith(VehicleNotifier.new),
-        categoryProductProvider(id).overrideWith(CategoryProductNotifier.new),
+        categoryProductProvider(id).overrideWith(
+          CategoryProductNotifier.new,
+        ),
       ],
-      child: _CategoryProductsContent(id: id, name: name),
+      child: _CategoryProductsContent(
+        id: id,
+        name: name,
+      ),
     );
   }
 }
 
 class _CategoryProductsContent extends ConsumerStatefulWidget {
-  const _CategoryProductsContent({required this.id, required this.name});
+  const _CategoryProductsContent({
+    required this.id,
+    required this.name,
+  });
 
   final int id;
   final String name;
@@ -76,7 +84,9 @@ class _CategoryProductsContentState
     final position = _scrollController.position;
 
     if (position.pixels >= position.maxScrollExtent - 300) {
-      ref.read(categoryProductProvider(widget.id).notifier).loadNextPage();
+      ref
+          .read(categoryProductProvider(widget.id).notifier)
+          .loadNextPage();
     }
   }
 
@@ -94,9 +104,12 @@ class _CategoryProductsContentState
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       sliver: SliverGrid(
-        delegate: SliverChildBuilderDelegate((context, index) {
-          return const AllProductCardSkeleton();
-        }, childCount: 6),
+        delegate: SliverChildBuilderDelegate(
+          (context, index) {
+            return const AllProductCardSkeleton();
+          },
+          childCount: 6,
+        ),
         gridDelegate: _gridDelegate,
       ),
     );
@@ -105,10 +118,13 @@ class _CategoryProductsContentState
   // # Build
   @override
   Widget build(BuildContext context) {
-    final productsState = ref.watch(categoryProductProvider(widget.id));
+    final productsState = ref.watch(
+      categoryProductProvider(widget.id),
+    );
 
     return Scaffold(
       appBar: CustomAppbar(
+        showCartBadge: true,
         title: widget.name,
         action: IconButton(
           padding: const EdgeInsets.only(left: 4),
@@ -125,7 +141,9 @@ class _CategoryProductsContentState
       body: Column(
         children: [
           // # Category Filter
-          CategoryFilterSelector(categoryId: widget.id),
+          CategoryFilterSelector(
+            categoryId: widget.id,
+          ),
 
           // # Products Content
           Expanded(
@@ -135,13 +153,17 @@ class _CategoryProductsContentState
                 // # Skeleton Loading
                 if (productsState.isLoading)
                   _buildProductsSkeleton()
+
                 // # Error State
                 else if (productsState.errorMessage != null &&
                     productsState.products.isEmpty)
                   SliverFillRemaining(
                     hasScrollBody: false,
-                    child: Center(child: Text(productsState.errorMessage!)),
+                    child: Center(
+                      child: Text(productsState.errorMessage!),
+                    ),
                   )
+
                 // # Empty State
                 else if (productsState.products.isEmpty)
                   const SliverFillRemaining(
@@ -151,33 +173,48 @@ class _CategoryProductsContentState
                       img: "assets/icons/Object.svg",
                     ),
                   )
+
                 // # Products Grid
                 else ...[
                   SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                    ),
                     sliver: SliverGrid(
-                      delegate: SliverChildBuilderDelegate((context, index) {
-                        final product = productsState.products[index];
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) {
+                          final product =
+                              productsState.products[index];
 
-                        return AllProductCardWidget(
-                          product: product,
-                          onTap: () {
-                            context.push("/product/${product.id}");
-                          },
-                        );
-                      }, childCount: productsState.products.length),
+                          return AllProductCardWidget(
+                            product: product,
+                            onTap: () {
+                              context.push(
+                                "/product/${product.id}",
+                              );
+                            },
+                          );
+                        },
+                        childCount: productsState.products.length,
+                      ),
                       gridDelegate: _gridDelegate,
                     ),
                   ),
 
-                  const SliverToBoxAdapter(child: SizedBox(height: 16)),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: 16),
+                  ),
 
                   // # Pagination Loading
                   if (productsState.isLoadingMore)
                     const SliverToBoxAdapter(
                       child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: 16),
-                        child: Center(child: CustomLoading()),
+                        padding: EdgeInsets.symmetric(
+                          vertical: 16,
+                        ),
+                        child: Center(
+                          child: CustomLoading(),
+                        ),
                       ),
                     ),
                 ],
