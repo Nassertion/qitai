@@ -1,13 +1,19 @@
+
 import 'package:flutter/material.dart';
 import 'package:qitai/core/constants/colors.dart';
 import 'package:qitai/core/constants/spaces.dart';
 import 'package:qitai/core/constants/text_styles.dart';
 import 'package:qitai/features/client/products/domain/entities/product.dart';
 import 'package:qitai/features/client/products/presentation/widgets/product_price.dart';
+import 'package:qitai/features/client/products/presentation/widgets/cart_product_quantity_control.dart';
 import 'package:qitai/features/client/products/presentation/widgets/product_quality_badge.dart';
 
 class AllProductCardWidget extends StatelessWidget {
-  const AllProductCardWidget({super.key, required this.product, this.onTap});
+  const AllProductCardWidget({
+    super.key,
+    required this.product,
+    this.onTap,
+  });
 
   final Product product;
   final VoidCallback? onTap;
@@ -18,7 +24,9 @@ class AllProductCardWidget extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
       child: Container(
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -57,7 +65,7 @@ class AllProductCardWidget extends StatelessWidget {
             ),
             h4,
             Text(
-              "رقم القطعة: ${product.partNumber}",
+              'رقم القطعة: ${product.partNumber}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.regularOverline.copyWith(
@@ -69,14 +77,15 @@ class AllProductCardWidget extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 ProductPrice(price: product.price),
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryButton,
-                    borderRadius: BorderRadius.circular(12),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: CartProductQuantityControl(
+                      productId: product.id,
+                      stock: product.stock,
+                    ),
                   ),
-                  child: const Icon(Icons.add, color: Colors.white, size: 20),
                 ),
               ],
             ),

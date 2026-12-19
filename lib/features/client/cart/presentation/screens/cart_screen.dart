@@ -48,7 +48,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       confirmText: 'حذف',
     );
     if (confirmed != true || !mounted ||
-        (ref.read(authProvider) is Authenticated) != isAuthenticated) return;
+        (ref.read(authProvider) is Authenticated) != isAuthenticated) {
+      return;
+    }
     await _runMutation(
       () => ref.read(remoteCartProvider(isAuthenticated).notifier)
           .deleteItem(cartItemId: cartItemId),
@@ -63,7 +65,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       confirmText: 'تفريغ',
     );
     if (confirmed != true || !mounted ||
-        (ref.read(authProvider) is Authenticated) != isAuthenticated) return;
+        (ref.read(authProvider) is Authenticated) != isAuthenticated) {
+      return;
+    }
     await _runMutation(
       () => ref.read(remoteCartProvider(isAuthenticated).notifier).clearCart(),
     );

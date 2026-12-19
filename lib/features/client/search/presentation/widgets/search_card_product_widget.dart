@@ -1,9 +1,11 @@
+
 import 'package:flutter/material.dart';
 import 'package:qitai/core/constants/colors.dart';
 import 'package:qitai/core/constants/spaces.dart';
 import 'package:qitai/core/constants/text_styles.dart';
 import 'package:qitai/features/client/products/domain/entities/product.dart';
 import 'package:qitai/features/client/products/presentation/widgets/product_price.dart';
+import 'package:qitai/features/client/products/presentation/widgets/cart_product_quantity_control.dart';
 import 'package:qitai/features/client/products/presentation/widgets/product_quality_badge.dart';
 
 class SearchCardProductWidget extends StatelessWidget {
@@ -12,6 +14,7 @@ class SearchCardProductWidget extends StatelessWidget {
     required this.product,
     required this.onTap,
   });
+
   final VoidCallback? onTap;
   final Product product;
 
@@ -32,7 +35,7 @@ class SearchCardProductWidget extends StatelessWidget {
             Stack(
               children: [
                 Image.asset(
-                  "assets/images/search/test2.png",
+                  'assets/images/search/test2.png',
                   width: 95,
                   height: 95,
                 ),
@@ -59,7 +62,7 @@ class SearchCardProductWidget extends StatelessWidget {
                   ),
                   h4,
                   Text(
-                    "رقم القطعة: ${product.partNumber}",
+                    'رقم القطعة: ${product.partNumber}',
                     style: AppTextStyles.mediumOverline.copyWith(
                       color: AppColors.secondaryText,
                     ),
@@ -69,18 +72,9 @@ class SearchCardProductWidget extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       ProductPrice(price: product.price),
-                      Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryButton,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.add,
-                          color: Colors.white,
-                          size: 20,
-                        ),
+                      CartProductQuantityControl(
+                        productId: product.id,
+                        stock: product.stock,
                       ),
                     ],
                   ),
