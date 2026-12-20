@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:qitai/core/constants/colors.dart';
@@ -101,8 +100,7 @@ class _QuantityWidgetState extends State<QuantityWidget> {
               child: IconButton(
                 tooltip: 'إغلاق',
                 icon: const Icon(Icons.close),
-                onPressed:
-                    _saving ? null : () => Navigator.pop(context),
+                onPressed: _saving ? null : () => Navigator.pop(context),
               ),
             ),
             const SizedBox(height: 20),
@@ -132,19 +130,14 @@ class _QuantityWidgetState extends State<QuantityWidget> {
                 ),
               ),
               child: Row(
-                mainAxisAlignment:
-                    MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   IconButton(
                     tooltip: 'زيادة الكمية',
-                    onPressed:
-                        _saving ? null : () => _change(1),
+                    onPressed: _saving ? null : () => _change(1),
                     icon: const Icon(Icons.add),
                   ),
-                  Text(
-                    '$_quantity',
-                    style: AppTextStyles.semiBoldBody,
-                  ),
+                  Text('$_quantity', style: AppTextStyles.semiBoldBody),
                   IconButton(
                     tooltip: 'تقليل الكمية',
                     onPressed: _saving || _quantity <= 1
@@ -162,8 +155,7 @@ class _QuantityWidgetState extends State<QuantityWidget> {
                 alignment: Alignment.centerRight,
                 child: Text(
                   _error ?? '',
-                  style:
-                      AppTextStyles.regularOverline.copyWith(
+                  style: AppTextStyles.regularOverline.copyWith(
                     color: AppColors.errorText,
                   ),
                 ),
@@ -172,10 +164,7 @@ class _QuantityWidgetState extends State<QuantityWidget> {
             const SizedBox(height: 18),
             Row(
               children: [
-                const Text(
-                  'الإجمالي: ',
-                  style: AppTextStyles.regularBody,
-                ),
+                const Text('الإجمالي: ', style: AppTextStyles.regularBody),
                 Text(
                   '${_quantity * widget.unitPrice}',
                   style: AppTextStyles.boldBody,
@@ -189,8 +178,7 @@ class _QuantityWidgetState extends State<QuantityWidget> {
                 const SizedBox(width: 6),
                 Text(
                   '(شامل الضريبة)',
-                  style:
-                      AppTextStyles.regularCaption.copyWith(
+                  style: AppTextStyles.regularCaption.copyWith(
                     color: AppColors.blueText,
                   ),
                 ),
@@ -201,13 +189,11 @@ class _QuantityWidgetState extends State<QuantityWidget> {
               width: double.infinity,
               height: 54,
               child: FilledButton(
-                onPressed:
-                    _saving || _invalidStock ? null : _confirm,
+                onPressed: _saving || _invalidStock ? null : _confirm,
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.primaryButton,
                   shape: RoundedRectangleBorder(
-                    borderRadius:
-                        BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                 ),
                 child: Text(

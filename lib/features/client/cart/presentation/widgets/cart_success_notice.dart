@@ -7,10 +7,27 @@ import 'package:qitai/core/constants/text_styles.dart';
 class CartSuccessNotice {
   const CartSuccessNotice._();
 
+  static void showStockUnavailable(BuildContext context) {
+    _show(
+      context,
+      message: 'لا يمكنك إضافة المزيد لعدم وجود كمية كافية منه.',
+      isWarning: true,
+    );
+  }
+
   static void show(
     BuildContext context, {
     required String message,
     int? subtotal,
+  }) {
+    _show(context, message: message, subtotal: subtotal);
+  }
+
+  static void _show(
+    BuildContext context, {
+    required String message,
+    int? subtotal,
+    bool isWarning = false,
   }) {
     final messenger = ScaffoldMessenger.of(context);
 
@@ -32,9 +49,11 @@ class CartSuccessNotice {
             child: Row(
               children: [
                 Icon(
-                  Icons.check_circle_outline,
+                  isWarning ? Icons.error_outline : Icons.check_circle_outline,
                   size: 20,
-                  color: AppColors.successText,
+                  color: isWarning
+                      ? const Color(0xFFFFC107)
+                      : AppColors.successText,
                 ),
                 const SizedBox(width: 8),
                 Expanded(

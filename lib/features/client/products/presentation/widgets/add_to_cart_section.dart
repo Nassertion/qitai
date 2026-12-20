@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:qitai/core/constants/colors.dart';
 import 'package:qitai/core/constants/text_styles.dart';
 import 'package:qitai/core/widgets/page_padding.dart';
+import 'package:qitai/core/widgets/confirmation_dialog.dart';
 import 'package:qitai/features/client/auth/presentation/providers/auth_notifier.dart';
 import 'package:qitai/features/client/auth/presentation/providers/auth_state.dart';
 import 'package:qitai/features/client/cart/domain/entities/cart_item.dart';
@@ -52,6 +53,46 @@ class _AddToCartSectionState extends ConsumerState<AddToCartSection> {
       if (mounted) {
         setState(() => _busy = false);
       }
+    }
+  }
+
+  Future<void> _removeFromCart({
+    required CartItem item,
+    required bool isAuthenticated,
+  }) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final confirmed = await ConfirmationDialog.show(
+        context: context,
+        title: 'حذف المنتج',
+        message: 'هل تريد حذف هذا المنتج من السلة؟',
+        confirmText: 'حذف',
+      );
+      if (confirmed != true || !mounted) return;
+      if ((ref.read(authProvider) is Authenticated) != isAuthenticated) return;
+
+      final cart = await ref.read(remoteCartProvider(isAuthenticated).future);
+      final latestItem = cart.items
+          .where((entry) => entry.productId == widget.product.id)
+          .firstOrNull;
+      if (latestItem == null ||
+          latestItem.id != item.id ||
+          latestItem.quantity != 1) {
+        return;
+      }
+
+      await ref
+          .read(remoteCartProvider(isAuthenticated).notifier)
+          .deleteItem(cartItemId: item.id);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر حذف المنتج، حاول مرة أخرى')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -178,8 +219,12 @@ class _AddToCartSectionState extends ConsumerState<AddToCartSection> {
                   flex: 13,
                   child: _QuantitySelector(
                     quantity: quantity,
-                    enabled: !_busy && !loading && !hasCartError && stock > 0,
+                    enabled: !_busy && !loading && !hasCartError,
                     onPlus: () {
+                      if (quantity >= stock) {
+                        CartSuccessNotice.showStockUnavailable(context);
+                        return;
+                      }
                       if (item != null) {
                         _editQuantity(
                           isAuthenticated: isAuthenticated,
@@ -192,7 +237,15 @@ class _AddToCartSectionState extends ConsumerState<AddToCartSection> {
                       }
                     },
                     onMinus: () {
-                      if (quantity <= 1) return;
+                      if (quantity <= 1) {
+                        if (item != null) {
+                          _removeFromCart(
+                            item: item,
+                            isAuthenticated: isAuthenticated,
+                          );
+                        }
+                        return;
+                      }
 
                       if (item != null) {
                         _editQuantity(
@@ -237,16 +290,17 @@ class _AddToCartSectionState extends ConsumerState<AddToCartSection> {
                             ),
                           )
                         : ElevatedButton(
-                            onPressed:
-                                _busy ||
-                                    loading ||
-                                    hasCartError ||
-                                    stock < 1 ||
-                                    quantity > stock
+                            onPressed: _busy || loading || hasCartError
                                 ? null
+                                : stock < 1 || quantity > stock
+                                ? () => CartSuccessNotice.showStockUnavailable(
+                                    context,
+                                  )
                                 : () => _add(isAuthenticated, quantity),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primaryButton,
+                              backgroundColor: stock < 1 || quantity > stock
+                                  ? AppColors.disabledButton
+                                  : AppColors.primaryButton,
                               foregroundColor: AppColors.whiteText,
                               disabledBackgroundColor: AppColors.disabledButton,
                               elevation: 0,
@@ -328,7 +382,7 @@ class _QuantitySelector extends StatelessWidget {
           Expanded(
             child: IconButton(
               tooltip: 'نقصان',
-              onPressed: enabled && quantity > 1 ? onMinus : null,
+              onPressed: enabled ? onMinus : null,
               icon: const Icon(Icons.remove),
               padding: EdgeInsets.zero,
             ),

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -43,16 +42,11 @@ void main() {
   }
 
   group('CartItemWidget', () {
-    testWidgets('displays product information correctly', (
-      tester,
-    ) async {
+    testWidgets('displays product information correctly', (tester) async {
       await pumpCartItem(tester);
 
       expect(find.text(battery.name), findsOneWidget);
-      expect(
-        find.text('رقم القطعة: ${battery.partNumber}'),
-        findsOneWidget,
-      );
+      expect(find.text('رقم القطعة: ${battery.partNumber}'), findsOneWidget);
       expect(find.text('320'), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
     });
@@ -60,10 +54,7 @@ void main() {
     testWidgets('calls increment callback', (tester) async {
       var incrementCount = 0;
 
-      await pumpCartItem(
-        tester,
-        onIncrement: () => incrementCount++,
-      );
+      await pumpCartItem(tester, onIncrement: () => incrementCount++);
 
       await tester.tap(find.byIcon(Icons.add));
 
@@ -73,19 +64,13 @@ void main() {
     testWidgets('calls decrement callback', (tester) async {
       var decrementCount = 0;
 
-      await pumpCartItem(
-        tester,
-        onDecrement: () => decrementCount++,
-      );
+      await pumpCartItem(tester, onDecrement: () => decrementCount++);
 
       await tester.tap(find.byIcon(Icons.remove));
 
       expect(decrementCount, 1);
     });
-
-    testWidgets('disables decrement when quantity is one', (
-      tester,
-    ) async {
+    testWidgets('disables decrement when quantity is one', (tester) async {
       var decrementCount = 0;
 
       const singleItem = LocalCartItem(
@@ -109,9 +94,7 @@ void main() {
       expect(decrementCount, 0);
     });
 
-    testWidgets('disables quantity buttons while updating', (
-      tester,
-    ) async {
+    testWidgets('disables quantity buttons while updating', (tester) async {
       var incrementCount = 0;
       var decrementCount = 0;
 
@@ -129,42 +112,26 @@ void main() {
       expect(decrementCount, 0);
     });
 
-    testWidgets('reveals delete action when swiping right', (
-      tester,
-    ) async {
+    testWidgets('reveals delete action when swiping right', (tester) async {
       var deleteCount = 0;
 
-      await pumpCartItem(
-        tester,
-        onDelete: () async => deleteCount++,
-      );
+      await pumpCartItem(tester, onDelete: () async => deleteCount++);
 
-      await tester.drag(
-        find.byType(CartItemWidget),
-        const Offset(90, 0),
-      );
+      await tester.drag(find.byType(CartItemWidget), const Offset(90, 0));
 
       await tester.pumpAndSettle();
 
-      final deleteAction = find.byKey(
-        const ValueKey('cart-confirm-delete'),
-      );
+      final deleteAction = find.byKey(const ValueKey('cart-confirm-delete'));
 
       expect(deleteAction, findsOneWidget);
 
-      final deleteButton = tester.widget<InkWell>(
-        deleteAction,
-      );
+      final deleteButton = tester.widget<InkWell>(deleteAction);
 
       expect(deleteButton.onTap, isNotNull);
-
-      // Swiping should only reveal the action.
       expect(deleteCount, 0);
     });
 
-    testWidgets('calls delete callback after tapping action', (
-      tester,
-    ) async {
+    testWidgets('calls delete callback after tapping action', (tester) async {
       var deleteCount = 0;
 
       await pumpCartItem(
@@ -174,64 +141,40 @@ void main() {
         },
       );
 
-      await tester.drag(
-        find.byType(CartItemWidget),
-        const Offset(90, 0),
-      );
+      await tester.drag(find.byType(CartItemWidget), const Offset(90, 0));
 
       await tester.pumpAndSettle();
 
-      await tester.tap(
-        find.byKey(
-          const ValueKey('cart-confirm-delete'),
-        ),
-      );
+      await tester.tap(find.byKey(const ValueKey('cart-confirm-delete')));
 
       await tester.pumpAndSettle();
 
       expect(deleteCount, 1);
     });
 
-    testWidgets('closes delete action when swiping left', (
-      tester,
-    ) async {
+    testWidgets('closes delete action when swiping left', (tester) async {
       await pumpCartItem(tester);
 
       final itemFinder = find.byType(CartItemWidget);
 
-      await tester.drag(
-        itemFinder,
-        const Offset(90, 0),
-      );
+      await tester.drag(itemFinder, const Offset(90, 0));
 
       await tester.pumpAndSettle();
 
-      await tester.drag(
-        itemFinder,
-        const Offset(-90, 0),
-      );
+      await tester.drag(itemFinder, const Offset(-90, 0));
 
       await tester.pumpAndSettle();
 
-      final deleteAction = find.byKey(
-        const ValueKey('cart-confirm-delete'),
-      );
+      final deleteAction = find.byKey(const ValueKey('cart-confirm-delete'));
 
-      final actionButton = tester.widget<InkWell>(
-        deleteAction,
-      );
+      final actionButton = tester.widget<InkWell>(deleteAction);
 
       expect(actionButton.onTap, isNotNull);
 
-      final itemPosition = tester.getTopLeft(
-        find.byType(CartItemWidget),
-      );
-
-      // Content returns to its original position.
-      final content = find.text(battery.name);
+      final itemPosition = tester.getTopLeft(find.byType(CartItemWidget));
 
       expect(
-        tester.getTopLeft(content).dx,
+        tester.getTopLeft(find.text(battery.name)).dx,
         greaterThan(itemPosition.dx),
       );
     });
