@@ -11,12 +11,8 @@ class CartRepositoryImpl implements CartRepository {
   const CartRepositoryImpl(this._dataSource);
 
   @override
-  Future<Cart> getCart({
-    required bool isAuthenticated,
-  }) async {
-    final model = await _dataSource.getCart(
-      isAuthenticated: isAuthenticated,
-    );
+  Future<Cart> getCart({required bool isAuthenticated}) async {
+    final model = await _dataSource.getCart(isAuthenticated: isAuthenticated);
 
     return _toEntity(model);
   }

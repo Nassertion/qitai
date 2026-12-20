@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -16,10 +15,7 @@ import 'package:qitai/features/client/vehicles/presentation/widgets/vehicle_filt
 import 'package:qitai/features/client/vehicles/presentation/widgets/vehicle_filter_field.dart';
 
 class VehicleSelectorSection extends ConsumerStatefulWidget {
-  const VehicleSelectorSection({
-    super.key,
-    this.inlineSelection = false,
-  });
+  const VehicleSelectorSection({super.key, this.inlineSelection = false});
 
   final bool inlineSelection;
 
@@ -49,19 +45,13 @@ class _VehicleSelectorSectionState
       return;
     }
 
-    unawaited(
-      ref.read(vehicleProvider.notifier).loadBrands(),
-    );
+    unawaited(ref.read(vehicleProvider.notifier).loadBrands());
   }
 
   // # Sort Saved Cars
   List<UserCar> _sortCars(List<UserCar> cars) {
     final sortedCars = [...cars]
-      ..sort(
-        (a, b) => (b.isDefault ? 1 : 0).compareTo(
-          a.isDefault ? 1 : 0,
-        ),
-      );
+      ..sort((a, b) => (b.isDefault ? 1 : 0).compareTo(a.isDefault ? 1 : 0));
 
     return sortedCars;
   }
@@ -103,11 +93,13 @@ class _VehicleSelectorSectionState
     });
 
     unawaited(
-      ref.read(vehicleProvider.notifier).selectVehicleByIds(
-        brandId: car.vehicle.brandId,
-        modelId: car.vehicle.modelId,
-        yearId: car.vehicle.yearId,
-      ),
+      ref
+          .read(vehicleProvider.notifier)
+          .selectVehicleByIds(
+            brandId: car.vehicle.brandId,
+            modelId: car.vehicle.modelId,
+            yearId: car.vehicle.yearId,
+          ),
     );
   }
 
@@ -127,28 +119,21 @@ class _VehicleSelectorSectionState
       getLabel: (item) => item.name,
 
       // # Live Brand Data
-      watchItems: (sheetRef) =>
-          sheetRef.watch(vehicleProvider).carBrands,
+      watchItems: (sheetRef) => sheetRef.watch(vehicleProvider).carBrands,
       watchLoading: (sheetRef) =>
           sheetRef.watch(vehicleProvider).isBrandsLoading,
-      watchError: (sheetRef) =>
-          sheetRef.watch(vehicleProvider).errorMessage,
+      watchError: (sheetRef) => sheetRef.watch(vehicleProvider).errorMessage,
 
       // # Retry
       onRetry: () {
         if (!mounted) return;
 
-        unawaited(
-          ref.read(vehicleProvider.notifier).loadBrands(),
-        );
+        unawaited(ref.read(vehicleProvider.notifier).loadBrands());
       },
 
       savedCars: savedCars,
-      selectedCarId: widget.inlineSelection
-          ? null
-          : _selectedSavedCarId,
-      onUserCarSelected:
-          widget.inlineSelection ? null : _selectSavedCar,
+      selectedCarId: widget.inlineSelection ? null : _selectedSavedCarId,
+      onUserCarSelected: widget.inlineSelection ? null : _selectSavedCar,
 
       // # Select Brand
       onSelected: (value) {
@@ -156,9 +141,7 @@ class _VehicleSelectorSectionState
 
         _clearSavedCarSelection();
 
-        unawaited(
-          ref.read(vehicleProvider.notifier).selectBrand(value),
-        );
+        unawaited(ref.read(vehicleProvider.notifier).selectBrand(value));
       },
     );
   }
@@ -177,12 +160,10 @@ class _VehicleSelectorSectionState
         getLabel: (item) => item.name,
 
         // # Live Model Data
-        watchItems: (sheetRef) =>
-            sheetRef.watch(vehicleProvider).models,
+        watchItems: (sheetRef) => sheetRef.watch(vehicleProvider).models,
         watchLoading: (sheetRef) =>
             sheetRef.watch(vehicleProvider).isModelsLoading,
-        watchError: (sheetRef) =>
-            sheetRef.watch(vehicleProvider).errorMessage,
+        watchError: (sheetRef) => sheetRef.watch(vehicleProvider).errorMessage,
 
         // # Retry Current Brand
         onRetry: () {
@@ -192,9 +173,7 @@ class _VehicleSelectorSectionState
 
           if (brand == null) return;
 
-          unawaited(
-            ref.read(vehicleProvider.notifier).selectBrand(brand),
-          );
+          unawaited(ref.read(vehicleProvider.notifier).selectBrand(brand));
         },
 
         // # Select Model
@@ -203,9 +182,7 @@ class _VehicleSelectorSectionState
 
           _clearSavedCarSelection();
 
-          unawaited(
-            ref.read(vehicleProvider.notifier).selectModel(value),
-          );
+          unawaited(ref.read(vehicleProvider.notifier).selectModel(value));
         },
       ),
     );
@@ -225,12 +202,10 @@ class _VehicleSelectorSectionState
         getLabel: (item) => item.year.toString(),
 
         // # Live Year Data
-        watchItems: (sheetRef) =>
-            sheetRef.watch(vehicleProvider).carYears,
+        watchItems: (sheetRef) => sheetRef.watch(vehicleProvider).carYears,
         watchLoading: (sheetRef) =>
             sheetRef.watch(vehicleProvider).isYearsLoading,
-        watchError: (sheetRef) =>
-            sheetRef.watch(vehicleProvider).errorMessage,
+        watchError: (sheetRef) => sheetRef.watch(vehicleProvider).errorMessage,
 
         // # Retry Current Model
         onRetry: () {
@@ -240,9 +215,7 @@ class _VehicleSelectorSectionState
 
           if (model == null) return;
 
-          unawaited(
-            ref.read(vehicleProvider.notifier).selectModel(model),
-          );
+          unawaited(ref.read(vehicleProvider.notifier).selectModel(model));
         },
 
         // # Select Year
@@ -283,15 +256,13 @@ class _VehicleSelectorSectionState
                         ? (state.selectedCarBrand?.name ?? 'البراند')
                         : 'البراند',
                     isValueSelected:
-                        inlineSelection &&
-                        state.selectedCarBrand != null,
+                        inlineSelection && state.selectedCarBrand != null,
                     onTap: () {
                       unawaited(_showBrandFilter(context));
                     },
                   ),
 
-                  if (!inlineSelection &&
-                      state.selectedCarBrand != null) ...[
+                  if (!inlineSelection && state.selectedCarBrand != null) ...[
                     const SizedBox(height: 8),
 
                     VehicleFilterField(
@@ -320,8 +291,7 @@ class _VehicleSelectorSectionState
                     onTap: () => _showModelFilter(context),
                   ),
 
-                  if (!inlineSelection &&
-                      state.selectedModel != null) ...[
+                  if (!inlineSelection && state.selectedModel != null) ...[
                     const SizedBox(height: 8),
 
                     VehicleFilterField(
@@ -346,13 +316,11 @@ class _VehicleSelectorSectionState
                         ? (state.selectedCarYear?.year.toString() ?? 'السنة')
                         : 'السنة',
                     isValueSelected:
-                        inlineSelection &&
-                        state.selectedCarYear != null,
+                        inlineSelection && state.selectedCarYear != null,
                     onTap: () => _showYearFilter(context),
                   ),
 
-                  if (!inlineSelection &&
-                      state.selectedCarYear != null) ...[
+                  if (!inlineSelection && state.selectedCarYear != null) ...[
                     const SizedBox(height: 8),
 
                     VehicleFilterField(

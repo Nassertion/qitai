@@ -1,11 +1,9 @@
-
 import 'package:flutter/material.dart';
 import 'package:qitai/core/constants/colors.dart';
 import 'package:qitai/core/constants/text_styles.dart';
 import 'package:qitai/features/client/cart/presentation/widgets/cart_badge_button.dart';
 
-class CustomAppbar extends StatelessWidget
-    implements PreferredSizeWidget {
+class CustomAppbar extends StatelessWidget implements PreferredSizeWidget {
   const CustomAppbar({
     super.key,
     required this.title,
@@ -20,8 +18,7 @@ class CustomAppbar extends StatelessWidget
   final Widget? leading;
 
   @override
-  Size get preferredSize =>
-      const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   @override
   Widget build(BuildContext context) {
@@ -35,10 +32,7 @@ class CustomAppbar extends StatelessWidget
         ),
       ),
       centerTitle: true,
-      actions: [
-        ?action,
-        if (showCartBadge) const CartBadgeButton(),
-      ],
+      actions: [?action, if (showCartBadge) const CartBadgeButton()],
     );
   }
 }

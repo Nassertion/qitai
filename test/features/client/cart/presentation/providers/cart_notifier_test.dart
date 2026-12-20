@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -60,9 +59,7 @@ void main() {
     dataSource = FailingCartLocalDataSource(preferences);
 
     container = ProviderContainer(
-      overrides: [
-        cartLocalDataSourceProvider.overrideWithValue(dataSource),
-      ],
+      overrides: [cartLocalDataSourceProvider.overrideWithValue(dataSource)],
     );
   });
 
@@ -177,10 +174,7 @@ void main() {
 
       dataSource.failNextSave = true;
 
-      await expectLater(
-        notifier.addItem(battery),
-        throwsStateError,
-      );
+      await expectLater(notifier.addItem(battery), throwsStateError);
 
       final items = container.read(cartProvider).requireValue;
       final stored = await dataSource.getCart();
@@ -196,10 +190,7 @@ void main() {
 
       dataSource.failNextSave = true;
 
-      await expectLater(
-        notifier.addItem(battery),
-        throwsStateError,
-      );
+      await expectLater(notifier.addItem(battery), throwsStateError);
 
       await notifier.addItem(battery);
 

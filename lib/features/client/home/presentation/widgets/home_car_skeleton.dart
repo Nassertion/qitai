@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:qitai/core/constants/spaces.dart';
 import 'package:qitai/core/widgets/app_skeleton.dart';
@@ -20,10 +19,7 @@ class HomeCarSkeleton extends StatelessWidget {
             h4,
 
             // # Car Name
-            const Bone.text(
-              width: 58,
-              fontSize: 12,
-            ),
+            const Bone.text(width: 58, fontSize: 12),
           ],
         ),
       ),
@@ -32,10 +28,7 @@ class HomeCarSkeleton extends StatelessWidget {
 }
 
 class HomeCarsSkeleton extends StatelessWidget {
-  const HomeCarsSkeleton({
-    super.key,
-    this.carCount = 3,
-  });
+  const HomeCarsSkeleton({super.key, this.carCount = 3});
 
   final int carCount;
 
@@ -47,10 +40,7 @@ class HomeCarsSkeleton extends StatelessWidget {
         alignment: AlignmentDirectional.centerStart,
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsetsDirectional.only(
-            start: 16,
-            end: 16,
-          ),
+          padding: const EdgeInsetsDirectional.only(start: 16, end: 16),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             textDirection: TextDirection.rtl,

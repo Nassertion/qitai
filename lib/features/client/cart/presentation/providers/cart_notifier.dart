@@ -1,4 +1,3 @@
-
 import 'package:qitai/features/client/cart/data/datasources/cart_local_data_source.dart';
 import 'package:qitai/features/client/cart/domain/entities/local_cart_item.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -30,9 +29,7 @@ class CartNotifier extends _$CartNotifier {
 
       final updatedItems = update(currentItems);
 
-      await ref
-          .read(cartLocalDataSourceProvider)
-          .saveCart(updatedItems);
+      await ref.read(cartLocalDataSourceProvider).saveCart(updatedItems);
 
       if (!ref.mounted) return;
 
@@ -73,10 +70,7 @@ class CartNotifier extends _$CartNotifier {
 
       return [
         for (final current in items)
-          if (current.productId == item.productId)
-            updatedItem
-          else
-            current,
+          if (current.productId == item.productId) updatedItem else current,
       ];
     });
   }
@@ -127,16 +121,11 @@ class CartNotifier extends _$CartNotifier {
 
   Future<void> removeItem(int productId) {
     return _mutate((items) {
-      return items
-          .where((item) => item.productId != productId)
-          .toList();
+      return items.where((item) => item.productId != productId).toList();
     });
   }
 
-  LocalCartItem _withQuantity(
-    LocalCartItem item,
-    int quantity,
-  ) {
+  LocalCartItem _withQuantity(LocalCartItem item, int quantity) {
     return LocalCartItem(
       productId: item.productId,
       quantity: quantity,

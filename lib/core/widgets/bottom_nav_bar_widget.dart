@@ -18,12 +18,7 @@ const List<String> activeIcons = [
   "assets/icons/navigation/active/profile.svg",
 ];
 
-const List<String> navTitle = [
-  "الرئيسية",
-  "طلباتي",
-  "سلتي",
-  "حسابي",
-];
+const List<String> navTitle = ["الرئيسية", "طلباتي", "سلتي", "حسابي"];
 
 class BottomFloatingNavBar extends StatelessWidget {
   final int selected;
@@ -77,9 +72,7 @@ class BottomFloatingNavBar extends StatelessWidget {
                       )
                     else
                       SvgPicture.asset(
-                        isSelected
-                            ? activeIcons[index]
-                            : inactiveIcons[index],
+                        isSelected ? activeIcons[index] : inactiveIcons[index],
                       ),
                     Text(
                       navTitle[index],

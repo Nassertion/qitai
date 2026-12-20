@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:qitai/core/constants/colors.dart';
 import 'package:qitai/core/constants/spaces.dart';
@@ -9,11 +8,7 @@ import 'package:qitai/features/client/products/presentation/widgets/cart_product
 import 'package:qitai/features/client/products/presentation/widgets/product_quality_badge.dart';
 
 class AllProductCardWidget extends StatelessWidget {
-  const AllProductCardWidget({
-    super.key,
-    required this.product,
-    this.onTap,
-  });
+  const AllProductCardWidget({super.key, required this.product, this.onTap});
 
   final Product product;
   final VoidCallback? onTap;
@@ -24,9 +19,7 @@ class AllProductCardWidget extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
       child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

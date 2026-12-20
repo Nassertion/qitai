@@ -27,9 +27,7 @@ class AddCarScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ProviderScope(
-      overrides: [
-        vehicleProvider.overrideWith(VehicleNotifier.new),
-      ],
+      overrides: [vehicleProvider.overrideWith(VehicleNotifier.new)],
       child: _AddCarContent(car: car),
     );
   }
@@ -42,8 +40,7 @@ class _AddCarContent extends ConsumerStatefulWidget {
   final UserCar? car;
 
   @override
-  ConsumerState<_AddCarContent> createState() =>
-      _AddCarContentState();
+  ConsumerState<_AddCarContent> createState() => _AddCarContentState();
 }
 
 class _AddCarContentState extends ConsumerState<_AddCarContent> {
@@ -75,11 +72,13 @@ class _AddCarContentState extends ConsumerState<_AddCarContent> {
 
     Future.microtask(() async {
       if (!mounted) return;
-      await ref.read(vehicleProvider.notifier).selectVehicleByIds(
-        brandId: car.vehicle.brandId,
-        modelId: car.vehicle.modelId,
-        yearId: car.vehicle.yearId,
-      );
+      await ref
+          .read(vehicleProvider.notifier)
+          .selectVehicleByIds(
+            brandId: car.vehicle.brandId,
+            modelId: car.vehicle.modelId,
+            yearId: car.vehicle.yearId,
+          );
       if (mounted) setState(() => _isInitializing = false);
     });
   }
@@ -133,10 +132,7 @@ class _AddCarContentState extends ConsumerState<_AddCarContent> {
     }
     final attributes = currentAttributes.entries
         .map(
-          (entry) => UserCarAttributeInput(
-            key: entry.key,
-            value: entry.value,
-          ),
+          (entry) => UserCarAttributeInput(key: entry.key, value: entry.value),
         )
         .toList();
 
@@ -288,20 +284,14 @@ class _AddCarContentState extends ConsumerState<_AddCarContent> {
       ),
       filled: true,
       fillColor: AppColors.inputFieldAndCards,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 8,
-        vertical: 12,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: Colors.grey.shade300),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: AppColors.actionText,
-          width: 1.2,
-        ),
+        borderSide: const BorderSide(color: AppColors.actionText, width: 1.2),
       ),
     );
   }
@@ -342,10 +332,7 @@ class _AddCarContentState extends ConsumerState<_AddCarContent> {
           ),
           const TextSpan(
             text: ' (اختياري)',
-            style: TextStyle(
-              color: AppColors.actionText,
-              fontSize: 13,
-            ),
+            style: TextStyle(color: AppColors.actionText, fontSize: 13),
           ),
         ],
       ),
@@ -390,9 +377,7 @@ class _AddCarContentState extends ConsumerState<_AddCarContent> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: CustomAppbar(
-        title: _isEditing ? 'تعديل السيارة' : 'إضافة سيارة',
-      ),
+      appBar: CustomAppbar(title: _isEditing ? 'تعديل السيارة' : 'إضافة سيارة'),
       body: SafeArea(
         child: AppPagePadding(
           child: Column(
@@ -404,10 +389,7 @@ class _AddCarContentState extends ConsumerState<_AddCarContent> {
                     children: [
                       h16,
 
-                      Text(
-                        'بيانات سيارتي',
-                        style: AppTextStyles.boldBody,
-                      ),
+                      Text('بيانات سيارتي', style: AppTextStyles.boldBody),
 
                       h16,
 
@@ -415,24 +397,16 @@ class _AddCarContentState extends ConsumerState<_AddCarContent> {
                       Row(
                         spacing: 16,
                         children: [
-                          Expanded(
-                            child: _buildTitleWithStar('البراند'),
-                          ),
-                          Expanded(
-                            child: _buildTitleWithStar('الموديل'),
-                          ),
-                          Expanded(
-                            child: _buildTitleWithStar('السنة'),
-                          ),
+                          Expanded(child: _buildTitleWithStar('البراند')),
+                          Expanded(child: _buildTitleWithStar('الموديل')),
+                          Expanded(child: _buildTitleWithStar('السنة')),
                         ],
                       ),
 
                       h8,
 
                       // # Vehicle Selector
-                      const VehiclesWidget(
-                        inlineSelection: true,
-                      ),
+                      const VehiclesWidget(inlineSelection: true),
 
                       h16,
 
@@ -444,8 +418,7 @@ class _AddCarContentState extends ConsumerState<_AddCarContent> {
                       TextField(
                         controller: _vinController,
                         textDirection: TextDirection.ltr,
-                        textCapitalization:
-                            TextCapitalization.characters,
+                        textCapitalization: TextCapitalization.characters,
                         autocorrect: false,
                         enableSuggestions: false,
                         onChanged: (_) => setState(() {}),
@@ -456,9 +429,7 @@ class _AddCarContentState extends ConsumerState<_AddCarContent> {
                           LengthLimitingTextInputFormatter(17),
                         ],
                         style: AppTextStyles.mediumCaption,
-                        decoration: _buildInputDecoration(
-                          'رقم الشاصي (VIN)',
-                        ),
+                        decoration: _buildInputDecoration('رقم الشاصي (VIN)'),
                       ),
 
                       h16,
@@ -469,15 +440,13 @@ class _AddCarContentState extends ConsumerState<_AddCarContent> {
                         children: [
                           Expanded(
                             child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 _buildOptionalTitle('المكينة'),
                                 h8,
                                 VehicleFilterField(
                                   title: _selectedEngine ?? 'المكينة',
-                                  isValueSelected:
-                                      _selectedEngine != null,
+                                  isValueSelected: _selectedEngine != null,
                                   onTap: _showEnginePicker,
                                 ),
                               ],
@@ -485,15 +454,13 @@ class _AddCarContentState extends ConsumerState<_AddCarContent> {
                           ),
                           Expanded(
                             child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 _buildOptionalTitle('القير'),
                                 h8,
                                 VehicleFilterField(
                                   title: _selectedGear ?? 'القير',
-                                  isValueSelected:
-                                      _selectedGear != null,
+                                  isValueSelected: _selectedGear != null,
                                   onTap: _showGearPicker,
                                 ),
                               ],
@@ -512,8 +479,7 @@ class _AddCarContentState extends ConsumerState<_AddCarContent> {
                       TextField(
                         controller: _nicknameController,
                         maxLength: 25,
-                        maxLengthEnforcement:
-                            MaxLengthEnforcement.enforced,
+                        maxLengthEnforcement: MaxLengthEnforcement.enforced,
                         style: AppTextStyles.mediumCaption,
                         decoration: _buildInputDecoration(
                           'مثلاً: "سيارتي، سيارة الوالد"',
@@ -536,9 +502,7 @@ class _AddCarContentState extends ConsumerState<_AddCarContent> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 AnimatedContainer(
-                                  duration: const Duration(
-                                    milliseconds: 150,
-                                  ),
+                                  duration: const Duration(milliseconds: 150),
                                   width: 26,
                                   height: 26,
                                   decoration: BoxDecoration(
@@ -549,8 +513,7 @@ class _AddCarContentState extends ConsumerState<_AddCarContent> {
                                     color: _isDefault
                                         ? AppColors.actionText
                                         : const Color(0xFFF4F5F6),
-                                    borderRadius:
-                                        BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: _isDefault
                                       ? const Icon(
@@ -585,16 +548,11 @@ class _AddCarContentState extends ConsumerState<_AddCarContent> {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: ButtonWidget(
                   text: _isLoading
-                      ? (_isEditing
-                          ? 'جاري الحفظ...'
-                          : 'جاري الإضافة...')
-                      : (_isEditing
-                          ? 'حفظ التعديلات'
-                          : 'إضافة السيارة'),
+                      ? (_isEditing ? 'جاري الحفظ...' : 'جاري الإضافة...')
+                      : (_isEditing ? 'حفظ التعديلات' : 'إضافة السيارة'),
                   width: double.infinity,
                   height: 52,
-                  enabled:
-                      _isFormValid(vehicleState) && !_isLoading,
+                  enabled: _isFormValid(vehicleState) && !_isLoading,
                   onPressed: _saveCar,
                 ),
               ),

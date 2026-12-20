@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,10 +35,7 @@ class _TestHomeNavigationState extends State<TestHomeNavigation> {
           if (isHome)
             const _TestHomeContent()
           else
-            const Text(
-              'صفحة ثانية',
-              key: Key('other_screen'),
-            ),
+            const Text('صفحة ثانية', key: Key('other_screen')),
         ],
       ),
     );
@@ -57,67 +53,55 @@ class _TestHomeContent extends ConsumerWidget {
     return cars.when(
       loading: () => const CircularProgressIndicator(),
       error: (error, stack) => Text('Error: $error'),
-      data: (value) => Text(
-        'Cars: ${value.length}',
-        key: const Key('cars_result'),
-      ),
+      data: (value) =>
+          Text('Cars: ${value.length}', key: const Key('cars_result')),
     );
   }
 }
 
 void main() {
-  testWidgets(
-    'Returning to home should not refetch unchanged cars',
-    (tester) async {
-      // # ARRANGE
-      int getCarsCalls = 0;
+  testWidgets('Returning to home should not refetch unchanged cars', (
+    tester,
+  ) async {
+    // # ARRANGE
+    int getCarsCalls = 0;
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            userCarsProvider.overrideWith((ref) async {
-              getCarsCalls++;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          userCarsProvider.overrideWith((ref) async {
+            getCarsCalls++;
 
-              // لا نحتاج سيارات حقيقية لاختبار عدد الطلبات.
-              return <UserCar>[];
-            }),
-          ],
-          child: const MaterialApp(
-            home: TestHomeNavigation(),
-          ),
-        ),
-      );
+            // لا نحتاج سيارات حقيقية لاختبار عدد الطلبات.
+            return <UserCar>[];
+          }),
+        ],
+        child: const MaterialApp(home: TestHomeNavigation()),
+      ),
+    );
 
-      await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
 
-      // # INITIAL LOAD
-      expect(getCarsCalls, 1);
+    // # INITIAL LOAD
+    expect(getCarsCalls, 1);
 
-      // # NAVIGATE AWAY
-      await tester.tap(find.byKey(const Key('navigate')));
-      await tester.pumpAndSettle();
+    // # NAVIGATE AWAY
+    await tester.tap(find.byKey(const Key('navigate')));
+    await tester.pumpAndSettle();
 
-      expect(
-        find.byKey(const Key('other_screen')),
-        findsOneWidget,
-      );
+    expect(find.byKey(const Key('other_screen')), findsOneWidget);
 
-      // # RETURN HOME
-      await tester.tap(find.byKey(const Key('navigate')));
-      await tester.pumpAndSettle();
+    // # RETURN HOME
+    await tester.tap(find.byKey(const Key('navigate')));
+    await tester.pumpAndSettle();
 
-      expect(
-        find.byKey(const Key('cars_result')),
-        findsOneWidget,
-      );
+    expect(find.byKey(const Key('cars_result')), findsOneWidget);
 
-      // # EXPECTED CACHING BEHAVIOR
-      expect(
-        getCarsCalls,
-        1,
-        reason:
-            'Returning without changes should reuse the cars data.',
-      );
-    },
-  );
+    // # EXPECTED CACHING BEHAVIOR
+    expect(
+      getCarsCalls,
+      1,
+      reason: 'Returning without changes should reuse the cars data.',
+    );
+  });
 }

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -10,10 +9,7 @@ import 'package:qitai/features/client/cart/presentation/providers/remote_cart_no
 /// Displays the number of distinct products in the cart.
 /// All screens read from the same remote cart state.
 class CartQuantityBadge extends ConsumerWidget {
-  const CartQuantityBadge({
-    super.key,
-    required this.child,
-  });
+  const CartQuantityBadge({super.key, required this.child});
 
   final Widget child;
 
@@ -24,9 +20,7 @@ class CartQuantityBadge extends ConsumerWidget {
 
     final cart = auth is AuthInitial
         ? null
-        : ref.watch(
-            remoteCartProvider(isAuthenticated),
-          ).asData?.value;
+        : ref.watch(remoteCartProvider(isAuthenticated)).asData?.value;
 
     // Count distinct products, not total quantities.
     final count = cart?.items.length ?? 0;
@@ -41,13 +35,8 @@ class CartQuantityBadge extends ConsumerWidget {
             top: -5,
             right: -7,
             child: Container(
-              constraints: const BoxConstraints(
-                minWidth: 17,
-                minHeight: 17,
-              ),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 3,
-              ),
+              constraints: const BoxConstraints(minWidth: 17, minHeight: 17),
+              padding: const EdgeInsets.symmetric(horizontal: 3),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: const Color(0xFFC1121F),
@@ -76,9 +65,7 @@ class CartBadgeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 4,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       child: IconButton(
         tooltip: 'الذهاب للسلة',
         onPressed: () => context.push('/cart/view'),

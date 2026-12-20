@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,11 +24,7 @@ void main() {
     requests = [];
     tokenGenerationCount = 0;
 
-    dio = Dio(
-      BaseOptions(
-        baseUrl: 'https://allqetayy.com/api/v1',
-      ),
-    );
+    dio = Dio(BaseOptions(baseUrl: 'https://allqetayy.com/api/v1'));
 
     dio.interceptors.add(
       InterceptorsWrapper(
@@ -99,15 +94,9 @@ void main() {
       expect(request.method, 'POST');
       expect(request.path, '/auth/send-otp');
 
-      expect(
-        request.headers['X-Guest-Token'],
-        guestToken,
-      );
+      expect(request.headers['X-Guest-Token'], guestToken);
 
-      expect(
-        request.data,
-        {'phone': '0552222222'},
-      );
+      expect(request.data, {'phone': '0552222222'});
 
       expect(tokenGenerationCount, 1);
     });
@@ -125,18 +114,9 @@ void main() {
       expect(request.method, 'POST');
       expect(request.path, '/auth/verify-otp');
 
-      expect(
-        request.headers['X-Guest-Token'],
-        guestToken,
-      );
+      expect(request.headers['X-Guest-Token'], guestToken);
 
-      expect(
-        request.data,
-        {
-          'phone': '0552222222',
-          'code': '123456',
-        },
-      );
+      expect(request.data, {'phone': '0552222222', 'code': '123456'});
 
       expect(session.accessToken, 'test-access-token');
       expect(session.user.id, 2);
@@ -145,51 +125,30 @@ void main() {
     test('sendOtp and verifyOtp reuse the same guest token', () async {
       await dataSource.sendOtp('0552222222');
 
-      await dataSource.verifyOtp(
-        phone: '0552222222',
-        code: '123456',
-      );
+      await dataSource.verifyOtp(phone: '0552222222', code: '123456');
 
       expect(requests, hasLength(2));
 
       expect(requests[0].path, '/auth/send-otp');
       expect(requests[1].path, '/auth/verify-otp');
 
-      expect(
-        requests[0].headers['X-Guest-Token'],
-        guestToken,
-      );
+      expect(requests[0].headers['X-Guest-Token'], guestToken);
 
-      expect(
-        requests[1].headers['X-Guest-Token'],
-        guestToken,
-      );
+      expect(requests[1].headers['X-Guest-Token'], guestToken);
 
       expect(tokenGenerationCount, 1);
     });
 
     test('verifyOtp reuses existing guest token', () async {
-      await dataSource.verifyOtp(
-        phone: '0552222222',
-        code: '123456',
-      );
+      await dataSource.verifyOtp(phone: '0552222222', code: '123456');
 
-      await dataSource.verifyOtp(
-        phone: '0552222222',
-        code: '654321',
-      );
+      await dataSource.verifyOtp(phone: '0552222222', code: '654321');
 
       expect(requests, hasLength(2));
 
-      expect(
-        requests[0].headers['X-Guest-Token'],
-        guestToken,
-      );
+      expect(requests[0].headers['X-Guest-Token'], guestToken);
 
-      expect(
-        requests[1].headers['X-Guest-Token'],
-        guestToken,
-      );
+      expect(requests[1].headers['X-Guest-Token'], guestToken);
 
       expect(tokenGenerationCount, 1);
     });
@@ -216,10 +175,7 @@ void main() {
         'previously-stored-token',
       );
 
-      await dataSource.verifyOtp(
-        phone: '0552222222',
-        code: '123456',
-      );
+      await dataSource.verifyOtp(phone: '0552222222', code: '123456');
 
       expect(
         requests.single.headers['X-Guest-Token'],

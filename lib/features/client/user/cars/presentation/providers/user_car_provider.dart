@@ -22,27 +22,21 @@ UserCarRemoteDataSource userCarRemoteDataSource(Ref ref) {
 
 @riverpod
 UserCarRepository userCarRepository(Ref ref) {
-  final dataSource = ref.watch(
-    userCarRemoteDataSourceProvider,
-  );
+  final dataSource = ref.watch(userCarRemoteDataSourceProvider);
 
   return UserCarRepositoryImpl(dataSource);
 }
 
 @riverpod
 AddUserCar addUserCar(Ref ref) {
-  final repository = ref.watch(
-    userCarRepositoryProvider,
-  );
+  final repository = ref.watch(userCarRepositoryProvider);
 
   return AddUserCar(repository);
 }
 
 @riverpod
 GetUserCars getUserCars(Ref ref) {
-  final repository = ref.watch(
-    userCarRepositoryProvider,
-  );
+  final repository = ref.watch(userCarRepositoryProvider);
 
   return GetUserCars(repository);
 }
@@ -55,25 +49,19 @@ Future<List<UserCar>> userCars(Ref ref) {
 
 @riverpod
 DeleteUserCar deleteUserCar(Ref ref) {
-  final repository = ref.watch(
-    userCarRepositoryProvider,
-  );
+  final repository = ref.watch(userCarRepositoryProvider);
 
   return DeleteUserCar(repository);
 }
 
 @riverpod
 SetDefaultUserCar setDefaultUserCar(Ref ref) {
-  final repository = ref.watch(
-    userCarRepositoryProvider,
-  );
+  final repository = ref.watch(userCarRepositoryProvider);
 
   return SetDefaultUserCar(repository);
 }
 
 // Explicit provider: no generated source changes are needed.
 final updateUserCarProvider = Provider<UpdateUserCar>((ref) {
-  return UpdateUserCar(
-    ref.watch(userCarRepositoryProvider),
-  );
+  return UpdateUserCar(ref.watch(userCarRepositoryProvider));
 });

@@ -1,4 +1,3 @@
-
 import 'package:qitai/core/network/dio_provider.dart';
 import 'package:qitai/core/storage/token_storage_provider.dart';
 import 'package:qitai/features/client/auth/data/datasources/auth_remote_data_source.dart';
@@ -17,14 +16,9 @@ part 'auth_provider.g.dart';
 @riverpod
 AuthRemoteDataSource authRemoteDataSource(Ref ref) {
   final dio = ref.watch(dioProvider);
-  final guestTokenStorage = ref.watch(
-    guestTokenStorageProvider,
-  );
+  final guestTokenStorage = ref.watch(guestTokenStorageProvider);
 
-  return AuthRemoteDataSourceImpl(
-    dio,
-    guestTokenStorage: guestTokenStorage,
-  );
+  return AuthRemoteDataSourceImpl(dio, guestTokenStorage: guestTokenStorage);
 }
 
 @riverpod
@@ -32,10 +26,7 @@ AuthRepository authRepository(Ref ref) {
   final dataSource = ref.watch(authRemoteDataSourceProvider);
   final tokenStorage = ref.watch(tokenStorageProvider);
 
-  return AuthRepositoryImpl(
-    dataSource,
-    tokenStorage,
-  );
+  return AuthRepositoryImpl(dataSource, tokenStorage);
 }
 
 @riverpod

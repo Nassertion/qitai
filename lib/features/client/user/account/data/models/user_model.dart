@@ -1,4 +1,3 @@
-
 import 'package:qitai/features/client/user/account/domain/entities/user.dart';
 
 class UserModel {
@@ -34,11 +33,6 @@ class UserModel {
   }
 
   User toEntity() {
-    return User(
-      id: id,
-      phone: phone,
-      role: role,
-      name: name,
-    );
+    return User(id: id, phone: phone, role: role, name: name);
   }
 }

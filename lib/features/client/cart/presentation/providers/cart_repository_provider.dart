@@ -1,4 +1,3 @@
-
 import 'package:qitai/core/network/dio_provider.dart';
 import 'package:qitai/features/client/cart/data/datasources/cart_remote_data_source.dart';
 import 'package:qitai/features/client/cart/data/datasources/guest_token_storage.dart';
@@ -11,9 +10,7 @@ part 'cart_repository_provider.g.dart';
 
 @Riverpod(keepAlive: true)
 GuestTokenStorage guestTokenStorage(Ref ref) {
-  return GuestTokenStorage(
-    SharedPreferencesAsync(),
-  );
+  return GuestTokenStorage(SharedPreferencesAsync());
 }
 
 @Riverpod(keepAlive: true)
@@ -21,17 +18,12 @@ CartRemoteDataSource cartRemoteDataSource(Ref ref) {
   final dio = ref.watch(dioProvider);
   final guestTokenStorage = ref.watch(guestTokenStorageProvider);
 
-  return CartRemoteDataSource(
-    dio: dio,
-    guestTokenStorage: guestTokenStorage,
-  );
+  return CartRemoteDataSource(dio: dio, guestTokenStorage: guestTokenStorage);
 }
 
 @Riverpod(keepAlive: true)
 CartRepository cartRepository(Ref ref) {
-  final remoteDataSource = ref.watch(
-    cartRemoteDataSourceProvider,
-  );
+  final remoteDataSource = ref.watch(cartRemoteDataSourceProvider);
 
   return CartRepositoryImpl(remoteDataSource);
 }

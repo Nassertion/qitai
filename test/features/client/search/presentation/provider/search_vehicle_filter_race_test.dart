@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,16 +43,12 @@ class TestVehicleNotifier extends VehicleNotifier {
   VehicleState build() => const VehicleState();
 
   void setBrandForTest(CarBrand brand) {
-    state = state.copyWith(
-      selectedCarBrand: brand,
-    );
+    state = state.copyWith(selectedCarBrand: brand);
   }
 }
 
 // # Fake Products Response
-ProductPagination fakeProductsResult({
-  required int lastPage,
-}) {
+ProductPagination fakeProductsResult({required int lastPage}) {
   return ProductPagination(
     products: [],
     currentPage: 1,
@@ -65,106 +60,75 @@ ProductPagination fakeProductsResult({
 
 void main() {
   // # Vehicle Filter Race Condition Test
-  test(
-    'Changing vehicle filter must ignore old search results',
-    () async {
-      // # Arrange
-      final repository = FakeProductRepository();
+  test('Changing vehicle filter must ignore old search results', () async {
+    // # Arrange
+    final repository = FakeProductRepository();
 
-      final container = ProviderContainer(
-        overrides: [
-          getProductsProvider.overrideWith(
-            (ref) => GetProducts(repository),
-          ),
-          vehicleProvider.overrideWith(
-            TestVehicleNotifier.new,
-          ),
-        ],
-      );
+    final container = ProviderContainer(
+      overrides: [
+        getProductsProvider.overrideWith((ref) => GetProducts(repository)),
+        vehicleProvider.overrideWith(TestVehicleNotifier.new),
+      ],
+    );
 
-      addTearDown(container.dispose);
+    addTearDown(container.dispose);
 
-      // # Keep Providers Alive
-      final vehicleSubscription = container.listen(
-        vehicleProvider,
-        (_, _) {},
-      );
-      addTearDown(vehicleSubscription.close);
+    // # Keep Providers Alive
+    final vehicleSubscription = container.listen(vehicleProvider, (_, _) {});
+    addTearDown(vehicleSubscription.close);
 
-      final searchSubscription = container.listen(
-        searchProvider,
-        (_, _) {},
-      );
-      addTearDown(searchSubscription.close);
+    final searchSubscription = container.listen(searchProvider, (_, _) {});
+    addTearDown(searchSubscription.close);
 
-      final vehicleNotifier = container.read(
-        vehicleProvider.notifier,
-      ) as TestVehicleNotifier;
+    final vehicleNotifier =
+        container.read(vehicleProvider.notifier) as TestVehicleNotifier;
 
-      final searchNotifier = container.read(
-        searchProvider.notifier,
-      );
+    final searchNotifier = container.read(searchProvider.notifier);
 
-      // # Set Query First
-      searchNotifier.onQueryChanged('BRAKE');
+    // # Set Query First
+    searchNotifier.onQueryChanged('BRAKE');
 
-      // # Select Vehicle A
-      // تغيير الفلتر يشغّل البحث تلقائيًا.
-      vehicleNotifier.setBrandForTest(
-        const CarBrand(id: 1, name: 'Toyota'),
-      );
+    // # Select Vehicle A
+    // تغيير الفلتر يشغّل البحث تلقائيًا.
+    vehicleNotifier.setBrandForTest(const CarBrand(id: 1, name: 'Toyota'));
 
-      // # Verify Search A Started
-      expect(repository.requests.length, 1);
-      expect(repository.brandIds, [1]);
+    // # Verify Search A Started
+    expect(repository.requests.length, 1);
+    expect(repository.brandIds, [1]);
 
-      // # Change To Vehicle B
-      // يجب أن يبدأ بحث جديد تلقائيًا.
-      vehicleNotifier.setBrandForTest(
-        const CarBrand(id: 2, name: 'Honda'),
-      );
+    // # Change To Vehicle B
+    // يجب أن يبدأ بحث جديد تلقائيًا.
+    vehicleNotifier.setBrandForTest(const CarBrand(id: 2, name: 'Honda'));
 
-      // # Verify Search B Started
-      expect(repository.requests.length, 2);
-      expect(repository.brandIds, [1, 2]);
+    // # Verify Search B Started
+    expect(repository.requests.length, 2);
+    expect(repository.brandIds, [1, 2]);
 
-      // # Complete Newer Request First
-      repository.requests[1].complete(
-        fakeProductsResult(lastPage: 2),
-      );
+    // # Complete Newer Request First
+    repository.requests[1].complete(fakeProductsResult(lastPage: 2));
 
-      await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
 
-      // # Verify New Results
-      expect(
-        container.read(searchProvider).lastPage,
-        2,
-      );
+    // # Verify New Results
+    expect(container.read(searchProvider).lastPage, 2);
 
-      expect(
-        container.read(searchProvider).isProductsLoading,
-        false,
-      );
+    expect(container.read(searchProvider).isProductsLoading, false);
 
-      // # Complete Older Request Last
-      repository.requests[0].complete(
-        fakeProductsResult(lastPage: 5),
-      );
+    // # Complete Older Request Last
+    repository.requests[0].complete(fakeProductsResult(lastPage: 5));
 
-      await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
 
-      // # Assert Latest Search Wins
-      final state = container.read(searchProvider);
+    // # Assert Latest Search Wins
+    final state = container.read(searchProvider);
 
-      expect(
-        state.lastPage,
-        2,
-        reason:
-            'Old vehicle results must not overwrite the latest search.',
-      );
+    expect(
+      state.lastPage,
+      2,
+      reason: 'Old vehicle results must not overwrite the latest search.',
+    );
 
-      expect(state.isProductsLoading, false);
-      expect(state.errorMessage, isNull);
-    },
-  );
+    expect(state.isProductsLoading, false);
+    expect(state.errorMessage, isNull);
+  });
 }

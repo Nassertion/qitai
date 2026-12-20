@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -22,13 +21,8 @@ class FakeCartRepository implements CartRepository {
   int? lastCartItemId;
   Cart? serverCart;
 
-  Cart get emptyCart => Cart(
-    id: 5,
-    cartId: 5,
-    itemsCount: 0,
-    subtotal: 0,
-    items: [],
-  );
+  Cart get emptyCart =>
+      Cart(id: 5, cartId: 5, itemsCount: 0, subtotal: 0, items: []);
 
   Cart get populatedCart => Cart(
     id: 5,
@@ -52,9 +46,7 @@ class FakeCartRepository implements CartRepository {
   );
 
   @override
-  Future<Cart> getCart({
-    required bool isAuthenticated,
-  }) async {
+  Future<Cart> getCart({required bool isAuthenticated}) async {
     getCalls++;
     lastAuthentication = isAuthenticated;
     return serverCart ?? emptyCart;
@@ -147,11 +139,7 @@ void main() {
     repository = FakeCartRepository();
 
     container = ProviderContainer(
-      overrides: [
-        cartRepositoryProvider.overrideWith(
-          (ref) => repository,
-        ),
-      ],
+      overrides: [cartRepositoryProvider.overrideWith((ref) => repository)],
     );
   });
 
@@ -167,9 +155,7 @@ void main() {
       );
       addTearDown(subscription.close);
 
-      final cart = await container.read(
-        remoteCartProvider(false).future,
-      );
+      final cart = await container.read(remoteCartProvider(false).future);
 
       expect(cart.items, isEmpty);
       expect(cart.subtotal, 0);
@@ -184,9 +170,7 @@ void main() {
       );
       addTearDown(subscription.close);
 
-      await container.read(
-        remoteCartProvider(true).future,
-      );
+      await container.read(remoteCartProvider(true).future);
 
       expect(repository.lastAuthentication, true);
     });
@@ -198,20 +182,13 @@ void main() {
       );
       addTearDown(subscription.close);
 
-      await container.read(
-        remoteCartProvider(false).future,
-      );
+      await container.read(remoteCartProvider(false).future);
 
       await container
           .read(remoteCartProvider(false).notifier)
-          .addItem(
-            productId: 3,
-            quantity: 1,
-          );
+          .addItem(productId: 3, quantity: 1);
 
-      final cart = container.read(
-        remoteCartProvider(false),
-      ).requireValue;
+      final cart = container.read(remoteCartProvider(false)).requireValue;
 
       expect(repository.addCalls, 1);
       expect(repository.lastProductId, 3);
@@ -225,14 +202,9 @@ void main() {
     test('addItem works without an active listener', () async {
       await container
           .read(remoteCartProvider(false).notifier)
-          .addItem(
-            productId: 3,
-            quantity: 1,
-          );
+          .addItem(productId: 3, quantity: 1);
 
-      final cart = container.read(
-        remoteCartProvider(false),
-      ).requireValue;
+      final cart = container.read(remoteCartProvider(false)).requireValue;
 
       expect(repository.getCalls, 1);
       expect(repository.addCalls, 1);
@@ -247,25 +219,18 @@ void main() {
       );
       addTearDown(subscription.close);
 
-      await container.read(
-        remoteCartProvider(false).future,
-      );
+      await container.read(remoteCartProvider(false).future);
 
       repository.failNextAdd = true;
 
       await expectLater(
         container
             .read(remoteCartProvider(false).notifier)
-            .addItem(
-              productId: 3,
-              quantity: 1,
-            ),
+            .addItem(productId: 3, quantity: 1),
         throwsStateError,
       );
 
-      final cart = container.read(
-        remoteCartProvider(false),
-      ).requireValue;
+      final cart = container.read(remoteCartProvider(false)).requireValue;
 
       expect(cart.items, isEmpty);
       expect(cart.subtotal, 0);
@@ -275,15 +240,9 @@ void main() {
       final notifier = container.read(remoteCartProvider(false).notifier);
 
       await notifier.addItem(productId: 3, quantity: 1);
-      await notifier.updateItem(
-        cartItemId: 5,
-        productId: 3,
-        quantity: 2,
-      );
+      await notifier.updateItem(cartItemId: 5, productId: 3, quantity: 2);
 
-      final cart = container.read(
-        remoteCartProvider(false),
-      ).requireValue;
+      final cart = container.read(remoteCartProvider(false)).requireValue;
 
       expect(repository.updateCalls, 1);
       expect(repository.lastCartItemId, 5);
@@ -299,18 +258,17 @@ void main() {
       repository.failNextUpdate = true;
 
       await expectLater(
-        notifier.updateItem(
-          cartItemId: 5,
-          productId: 3,
-          quantity: 2,
-        ),
+        notifier.updateItem(cartItemId: 5, productId: 3, quantity: 2),
         throwsStateError,
       );
 
       expect(
-        container.read(
-          remoteCartProvider(false),
-        ).requireValue.items.single.quantity,
+        container
+            .read(remoteCartProvider(false))
+            .requireValue
+            .items
+            .single
+            .quantity,
         1,
       );
     });
@@ -321,11 +279,7 @@ void main() {
       await notifier.addItem(productId: 3, quantity: 1);
 
       await expectLater(
-        notifier.updateItem(
-          cartItemId: 5,
-          productId: 3,
-          quantity: 26,
-        ),
+        notifier.updateItem(cartItemId: 5, productId: 3, quantity: 26),
         throwsRangeError,
       );
 
@@ -366,13 +320,9 @@ void main() {
       );
       addTearDown(subscription.close);
 
-      await container.read(
-        remoteCartProvider(false).future,
-      );
+      await container.read(remoteCartProvider(false).future);
 
-      await container
-          .read(remoteCartProvider(false).notifier)
-          .reload();
+      await container.read(remoteCartProvider(false).notifier).reload();
 
       expect(repository.getCalls, 2);
     });

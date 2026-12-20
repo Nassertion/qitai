@@ -4,16 +4,12 @@ import 'package:qitai/features/client/products/domain/entities/product_image.dar
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 class ProductSlideWidget extends StatefulWidget {
-  const ProductSlideWidget({
-    super.key,
-    required this.images,
-  });
+  const ProductSlideWidget({super.key, required this.images});
 
   final List<ProductImage> images;
 
   @override
-  State<ProductSlideWidget> createState() =>
-      _ProductSlideWidgetState();
+  State<ProductSlideWidget> createState() => _ProductSlideWidgetState();
 }
 
 class _ProductSlideWidgetState extends State<ProductSlideWidget> {
@@ -27,12 +23,13 @@ class _ProductSlideWidgetState extends State<ProductSlideWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final images = [...widget.images]..sort((a, b) {
-      if (a.isPrimary != b.isPrimary) {
-        return a.isPrimary ? -1 : 1;
-      }
-      return a.sortOrder.compareTo(b.sortOrder);
-    });
+    final images = [...widget.images]
+      ..sort((a, b) {
+        if (a.isPrimary != b.isPrimary) {
+          return a.isPrimary ? -1 : 1;
+        }
+        return a.sortOrder.compareTo(b.sortOrder);
+      });
 
     if (images.isEmpty) {
       return const SizedBox(
@@ -74,11 +71,7 @@ class _ProductSlideWidgetState extends State<ProductSlideWidget> {
           SmoothPageIndicator(
             controller: _controller,
             count: images.length,
-            effect: const WormEffect(
-              dotHeight: 6,
-              dotWidth: 6,
-              spacing: 6,
-            ),
+            effect: const WormEffect(dotHeight: 6, dotWidth: 6, spacing: 6),
           ),
       ],
     );

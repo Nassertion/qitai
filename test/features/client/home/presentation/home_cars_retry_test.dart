@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,106 +51,77 @@ UserCar createRetryTestCar() {
 }
 
 void main() {
-  testWidgets(
-    'Home shows retry after cars failure and recovers on success',
-    (tester) async {
-      // # Arrange
-      var getCarsCalls = 0;
-      final testCar = createRetryTestCar();
+  testWidgets('Home shows retry after cars failure and recovers on success', (
+    tester,
+  ) async {
+    // # Arrange
+    var getCarsCalls = 0;
+    final testCar = createRetryTestCar();
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            // # Authenticated User
-            authProvider.overrideWithValue(
-              const Authenticated(),
-            ),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          // # Authenticated User
+          authProvider.overrideWithValue(const Authenticated()),
 
-            // # First Request Fails, Second Succeeds
-            userCarsProvider.overrideWith((ref) async {
-              getCarsCalls++;
+          // # First Request Fails, Second Succeeds
+          userCarsProvider.overrideWith((ref) async {
+            getCarsCalls++;
 
-              if (getCarsCalls == 1) {
-                throw StateError('Simulated network failure');
-              }
+            if (getCarsCalls == 1) {
+              throw StateError('Simulated network failure');
+            }
 
-              return [testCar];
-            }),
+            return [testCar];
+          }),
 
-            // # Avoid Unrelated API Requests
-            categoriesProvider.overrideWith(
-              (ref) async => [],
-            ),
-            allProductsProvider.overrideWith(
-              RetryTestProductsNotifier.new,
-            ),
-            vehicleProvider.overrideWith(
-              RetryTestVehicleNotifier.new,
-            ),
-          ],
-          child: const MaterialApp(
-            home: Directionality(
-              textDirection: TextDirection.rtl,
-              child: ClientHomeScreen(),
-            ),
+          // # Avoid Unrelated API Requests
+          categoriesProvider.overrideWith((ref) async => []),
+          allProductsProvider.overrideWith(RetryTestProductsNotifier.new),
+          vehicleProvider.overrideWith(RetryTestVehicleNotifier.new),
+        ],
+        child: const MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: ClientHomeScreen(),
           ),
         ),
-      );
+      ),
+    );
 
-      await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
 
-      // # Assert Initial Request Failed
-      expect(getCarsCalls, 1);
+    // # Assert Initial Request Failed
+    expect(getCarsCalls, 1);
 
-      expect(
-        find.text('تعذر تحميل سياراتك'),
-        findsOneWidget,
-      );
+    expect(find.text('تعذر تحميل سياراتك'), findsOneWidget);
 
-      expect(
-        find.text('إعادة المحاولة'),
-        findsOneWidget,
-      );
+    expect(find.text('إعادة المحاولة'), findsOneWidget);
 
-      // # A Failure Must Not Look Like An Empty Car List
-      expect(
-        find.text('اضف سيارتك'),
-        findsNothing,
-      );
+    // # A Failure Must Not Look Like An Empty Car List
+    expect(find.text('اضف سيارتك'), findsNothing);
 
-      // # Act: Retry
-      await tester.tap(find.text('إعادة المحاولة'));
-      await tester.pumpAndSettle();
+    // # Act: Retry
+    await tester.tap(find.text('إعادة المحاولة'));
+    await tester.pumpAndSettle();
 
-      // # Assert Request Was Repeated
-      expect(
-        getCarsCalls,
-        2,
-        reason: 'Retry must fetch user cars again.',
-      );
+    // # Assert Request Was Repeated
+    expect(getCarsCalls, 2, reason: 'Retry must fetch user cars again.');
 
-      // # Assert Error State Disappeared
-      expect(
-        find.text('تعذر تحميل سياراتك'),
-        findsNothing,
-      );
+    // # Assert Error State Disappeared
+    expect(find.text('تعذر تحميل سياراتك'), findsNothing);
 
-      expect(
-        find.text('إعادة المحاولة'),
-        findsNothing,
-      );
+    expect(find.text('إعادة المحاولة'), findsNothing);
 
-      // # Assert Cars Are Now Displayed
-      final carFinder = find.byWidgetPredicate(
-        (widget) =>
-            widget is HomeCarItem && widget.car.id == 42,
-      );
+    // # Assert Cars Are Now Displayed
+    final carFinder = find.byWidgetPredicate(
+      (widget) => widget is HomeCarItem && widget.car.id == 42,
+    );
 
-      expect(
-        carFinder,
-        findsOneWidget,
-        reason: 'Cars must appear after a successful retry.',
-      );
-    },
-  );
+    expect(
+      carFinder,
+      findsOneWidget,
+      reason: 'Cars must appear after a successful retry.',
+    );
+  });
 }

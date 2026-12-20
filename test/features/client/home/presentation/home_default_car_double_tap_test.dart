@@ -91,10 +91,7 @@ class TestVehicleNotifier extends VehicleNotifier {
 }
 
 // # Test Data
-UserCar createTestCar(
-  int id, {
-  required bool isDefault,
-}) {
+UserCar createTestCar(int id, {required bool isDefault}) {
   return UserCar(
     id: id,
     userId: 1,
@@ -117,103 +114,77 @@ UserCar createTestCar(
 }
 
 void main() {
-  testWidgets(
-    'ClientHomeScreen prevents duplicate default car requests',
-    (tester) async {
-      final repository = FakeUserCarRepository();
+  testWidgets('ClientHomeScreen prevents duplicate default car requests', (
+    tester,
+  ) async {
+    final repository = FakeUserCarRepository();
 
-      final defaultCar = createTestCar(
-        22,
-        isDefault: true,
-      );
+    final defaultCar = createTestCar(22, isDefault: true);
 
-      final secondCar = createTestCar(
-        23,
-        isDefault: false,
-      );
+    final secondCar = createTestCar(23, isDefault: false);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            authProvider.overrideWithValue(
-              const Authenticated(),
-            ),
-            userCarsProvider.overrideWith(
-              (ref) async => [
-                defaultCar,
-                secondCar,
-              ],
-            ),
-            setDefaultUserCarProvider.overrideWith(
-              (ref) => SetDefaultUserCar(repository),
-            ),
-            categoriesProvider.overrideWith(
-              (ref) async => [],
-            ),
-            allProductsProvider.overrideWith(
-              TestAllProductsNotifier.new,
-            ),
-            vehicleProvider.overrideWith(
-              TestVehicleNotifier.new,
-            ),
-          ],
-          child: const MaterialApp(
-            home: Directionality(
-              textDirection: TextDirection.rtl,
-              child: ClientHomeScreen(),
-            ),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authProvider.overrideWithValue(const Authenticated()),
+          userCarsProvider.overrideWith((ref) async => [defaultCar, secondCar]),
+          setDefaultUserCarProvider.overrideWith(
+            (ref) => SetDefaultUserCar(repository),
+          ),
+          categoriesProvider.overrideWith((ref) async => []),
+          allProductsProvider.overrideWith(TestAllProductsNotifier.new),
+          vehicleProvider.overrideWith(TestVehicleNotifier.new),
+        ],
+        child: const MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: ClientHomeScreen(),
           ),
         ),
-      );
+      ),
+    );
 
-      await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
 
-      final carFinder = find.byWidgetPredicate(
-        (widget) =>
-            widget is HomeCarItem &&
-            widget.car.id == 23,
-      );
+    final carFinder = find.byWidgetPredicate(
+      (widget) => widget is HomeCarItem && widget.car.id == 23,
+    );
 
-      expect(carFinder, findsOneWidget);
+    expect(carFinder, findsOneWidget);
 
-      await tester.tap(carFinder);
-      await tester.pump();
+    await tester.tap(carFinder);
+    await tester.pump();
 
-      expect(repository.setDefaultCalls, 1);
+    expect(repository.setDefaultCalls, 1);
 
-      await tester.tap(carFinder);
-      await tester.pump();
+    await tester.tap(carFinder);
+    await tester.pump();
 
-      expect(
-        repository.setDefaultCalls,
-        1,
-        reason:
-            'ClientHomeScreen must block repeated taps '
-            'while changing the default car.',
-      );
+    expect(
+      repository.setDefaultCalls,
+      1,
+      reason:
+          'ClientHomeScreen must block repeated taps '
+          'while changing the default car.',
+    );
 
-      repository.pendingRequests[0].complete(
-        createTestCar(23, isDefault: true),
-      );
+    repository.pendingRequests[0].complete(createTestCar(23, isDefault: true));
 
-      await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
 
-      await tester.tap(carFinder);
-      await tester.pump();
+    await tester.tap(carFinder);
+    await tester.pump();
 
-      expect(
-        repository.setDefaultCalls,
-        2,
-        reason:
-            'A new request should be allowed '
-            'after the previous request completes.',
-      );
+    expect(
+      repository.setDefaultCalls,
+      2,
+      reason:
+          'A new request should be allowed '
+          'after the previous request completes.',
+    );
 
-      repository.pendingRequests[1].complete(
-        createTestCar(23, isDefault: true),
-      );
+    repository.pendingRequests[1].complete(createTestCar(23, isDefault: true));
 
-      await tester.pumpAndSettle();
-    },
-  );
+    await tester.pumpAndSettle();
+  });
 }

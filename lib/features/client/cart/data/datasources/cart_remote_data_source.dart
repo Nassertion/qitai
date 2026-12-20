@@ -66,7 +66,9 @@ class CartRemoteDataSource {
     required bool isAuthenticated,
   }) async {
     if (cartItemId <= 0 || productId <= 0 || quantity <= 0) {
-      throw ArgumentError('Item ID, product ID, and quantity must be positive.');
+      throw ArgumentError(
+        'Item ID, product ID, and quantity must be positive.',
+      );
     }
 
     final headers = await _buildHeaders(isAuthenticated: isAuthenticated);

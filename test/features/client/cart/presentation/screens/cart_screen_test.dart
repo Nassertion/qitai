@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -87,9 +86,7 @@ void main() {
       ProviderScope(
         overrides: [
           authProvider.overrideWithValue(
-            authenticated
-                ? const Authenticated()
-                : const Unauthenticated(),
+            authenticated ? const Authenticated() : const Unauthenticated(),
           ),
           cartRepositoryProvider.overrideWith((ref) => repository),
         ],
@@ -113,9 +110,7 @@ void main() {
     expect(find.text('فحمات أمامية'), findsOneWidget);
     expect(find.text('240'), findsOneWidget);
 
-    final widget = tester.widget<CartItemWidget>(
-      find.byType(CartItemWidget),
-    );
+    final widget = tester.widget<CartItemWidget>(find.byType(CartItemWidget));
 
     expect(widget.item.quantity, 2);
     expect(widget.enableMutations, isTrue);
@@ -130,9 +125,7 @@ void main() {
   testWidgets('quantity and delete actions are enabled', (tester) async {
     await pumpScreen(tester);
 
-    final widget = tester.widget<CartItemWidget>(
-      find.byType(CartItemWidget),
-    );
+    final widget = tester.widget<CartItemWidget>(find.byType(CartItemWidget));
 
     expect(widget.enableMutations, isTrue);
     expect(find.byIcon(Icons.delete_outline), findsWidgets);

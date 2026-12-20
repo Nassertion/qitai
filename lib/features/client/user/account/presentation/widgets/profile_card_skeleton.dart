@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:qitai/core/constants/colors.dart';
 import 'package:qitai/core/widgets/app_skeleton.dart';
@@ -25,10 +24,7 @@ class ProfileCardSkeleton extends StatelessWidget {
             SizedBox(width: 12),
 
             // # User Name
-            Bone.text(
-              width: 130,
-              fontSize: 14,
-            ),
+            Bone.text(width: 130, fontSize: 14),
           ],
         ),
       ),

@@ -19,14 +19,8 @@ class FakeUserCarRepository implements UserCarRepository {
     getCarsCalls++;
 
     return [
-      _createCar(
-        1,
-        isDefault: currentDefaultId == 1,
-      ),
-      _createCar(
-        2,
-        isDefault: currentDefaultId == 2,
-      ),
+      _createCar(1, isDefault: currentDefaultId == 1),
+      _createCar(2, isDefault: currentDefaultId == 2),
     ];
   }
 
@@ -35,10 +29,7 @@ class FakeUserCarRepository implements UserCarRepository {
     setDefaultCalls++;
     currentDefaultId = id;
 
-    return _createCar(
-      id,
-      isDefault: true,
-    );
+    return _createCar(id, isDefault: true);
   }
 
   @override
@@ -72,10 +63,7 @@ class FakeUserCarRepository implements UserCarRepository {
     throw UnimplementedError();
   }
 
-  UserCar _createCar(
-    int id, {
-    required bool isDefault,
-  }) {
+  UserCar _createCar(int id, {required bool isDefault}) {
     return UserCar(
       id: id,
       userId: 1,
@@ -106,36 +94,22 @@ void main() {
 
       final container = ProviderContainer(
         overrides: [
-          userCarRepositoryProvider.overrideWith(
-            (ref) => repository,
-          ),
+          userCarRepositoryProvider.overrideWith((ref) => repository),
         ],
       );
 
       addTearDown(container.dispose);
 
-      final subscription = container.listen(
-        userCarsProvider,
-        (_, _) {},
-      );
+      final subscription = container.listen(userCarsProvider, (_, _) {});
       addTearDown(subscription.close);
 
-      final initialCars = await container.read(
-        userCarsProvider.future,
-      );
+      final initialCars = await container.read(userCarsProvider.future);
 
-      expect(
-        initialCars.singleWhere(
-          (car) => car.isDefault,
-        ).id,
-        1,
-      );
+      expect(initialCars.singleWhere((car) => car.isDefault).id, 1);
 
       expect(repository.getCarsCalls, 1);
 
-      final updatedCar = await container.read(
-        setDefaultUserCarProvider,
-      )(2);
+      final updatedCar = await container.read(setDefaultUserCarProvider)(2);
 
       expect(updatedCar.id, 2);
       expect(updatedCar.isDefault, true);
@@ -144,16 +118,9 @@ void main() {
 
       container.invalidate(userCarsProvider);
 
-      final refreshedCars = await container.read(
-        userCarsProvider.future,
-      );
+      final refreshedCars = await container.read(userCarsProvider.future);
 
-      expect(
-        refreshedCars.singleWhere(
-          (car) => car.isDefault,
-        ).id,
-        2,
-      );
+      expect(refreshedCars.singleWhere((car) => car.isDefault).id, 2);
 
       expect(repository.currentDefaultId, 2);
       expect(repository.setDefaultCalls, 1);

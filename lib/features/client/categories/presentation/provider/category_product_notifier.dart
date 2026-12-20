@@ -1,4 +1,3 @@
-
 import 'package:qitai/features/client/categories/presentation/provider/category_product_state.dart';
 import 'package:qitai/features/client/products/domain/usecases/get_products.dart';
 import 'package:qitai/features/client/products/presentation/provider/product_provider.dart';
@@ -19,14 +18,11 @@ class CategoryProductNotifier extends _$CategoryProductNotifier {
   CategoryProductState build(int categoryId) {
     getProducts = ref.read(getProductsProvider);
 
-    ref.listen<VehicleState>(
-      vehicleProvider,
-      (previous, next) {
-        if (!hasVehicleFiltersChanged(previous, next)) return;
+    ref.listen<VehicleState>(vehicleProvider, (previous, next) {
+      if (!hasVehicleFiltersChanged(previous, next)) return;
 
-        loadProducts();
-      },
-    );
+      loadProducts();
+    });
 
     Future.microtask(loadProducts);
 
@@ -101,10 +97,7 @@ class CategoryProductNotifier extends _$CategoryProductNotifier {
 
     final nextPage = state.currentPage + 1;
 
-    state = state.copyWith(
-      isLoadingMore: true,
-      clearErrorMessage: true,
-    );
+    state = state.copyWith(isLoadingMore: true, clearErrorMessage: true);
 
     try {
       final result = await getProducts(
@@ -130,19 +123,14 @@ class CategoryProductNotifier extends _$CategoryProductNotifier {
         return;
       }
 
-      state = state.copyWith(
-        isLoadingMore: false,
-        errorMessage: e.toString(),
-      );
+      state = state.copyWith(isLoadingMore: false, errorMessage: e.toString());
     }
   }
 
   Future<void> selectSection(int categoryId) async {
     if (categoryId == state.selectedCategoryId) return;
 
-    state = state.copyWith(
-      selectedCategoryId: categoryId,
-    );
+    state = state.copyWith(selectedCategoryId: categoryId);
 
     await loadProducts();
   }
@@ -150,9 +138,7 @@ class CategoryProductNotifier extends _$CategoryProductNotifier {
   Future<void> clearSection() async {
     if (state.selectedCategoryId == state.parentCategoryId) return;
 
-    state = state.copyWith(
-      selectedCategoryId: state.parentCategoryId,
-    );
+    state = state.copyWith(selectedCategoryId: state.parentCategoryId);
 
     await loadProducts();
   }

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:qitai/core/constants/spaces.dart';
 import 'package:qitai/core/widgets/app_skeleton.dart';
@@ -17,26 +16,18 @@ class AllProductCardSkeleton extends StatelessWidget {
           const Bone(
             height: 163,
             width: double.infinity,
-            borderRadius: BorderRadius.all(
-              Radius.circular(12),
-            ),
+            borderRadius: BorderRadius.all(Radius.circular(12)),
           ),
 
           h8,
 
           // # Product Name
-          const Bone.text(
-            width: 130,
-            fontSize: 13,
-          ),
+          const Bone.text(width: 130, fontSize: 13),
 
           h4,
 
           // # Part Number
-          const Bone.text(
-            width: 100,
-            fontSize: 12,
-          ),
+          const Bone.text(width: 100, fontSize: 12),
 
           h8,
 
@@ -44,15 +35,10 @@ class AllProductCardSkeleton extends StatelessWidget {
           const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Bone.text(
-                width: 65,
-                fontSize: 15,
-              ),
+              Bone.text(width: 65, fontSize: 15),
               Bone.square(
                 size: 32,
-                borderRadius: BorderRadius.all(
-                  Radius.circular(12),
-                ),
+                borderRadius: BorderRadius.all(Radius.circular(12)),
               ),
             ],
           ),

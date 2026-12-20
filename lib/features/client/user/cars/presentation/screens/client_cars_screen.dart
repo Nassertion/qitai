@@ -24,12 +24,10 @@ class ClientCarsScreen extends ConsumerStatefulWidget {
   const ClientCarsScreen({super.key});
 
   @override
-  ConsumerState<ClientCarsScreen> createState() =>
-      _ClientCarsScreenState();
+  ConsumerState<ClientCarsScreen> createState() => _ClientCarsScreenState();
 }
 
-class _ClientCarsScreenState
-    extends ConsumerState<ClientCarsScreen> {
+class _ClientCarsScreenState extends ConsumerState<ClientCarsScreen> {
   final Set<int> _deletingCarIds = {};
   final Set<int> _settingDefaultCarIds = {};
 
@@ -96,10 +94,7 @@ class _ClientCarsScreenState
       return;
     }
 
-    final result = await context.push(
-      '/profile/addCar',
-      extra: car,
-    );
+    final result = await context.push('/profile/addCar', extra: car);
 
     if (!mounted) return;
 
@@ -216,9 +211,7 @@ class _ClientCarsScreenState
         title: 'سياراتي',
         action: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: _AddCarButton(
-            onTap: () => _openAddCar(context),
-          ),
+          child: _AddCarButton(onTap: () => _openAddCar(context)),
         ),
       ),
       body: AppPagePadding(
@@ -269,10 +262,7 @@ class _ClientCarsScreenState
               });
 
             return ListView.separated(
-              padding: const EdgeInsets.only(
-                top: 16,
-                bottom: 24,
-              ),
+              padding: const EdgeInsets.only(top: 16, bottom: 24),
               itemCount: sortedCars.length,
               separatorBuilder: (_, _) => h16,
               itemBuilder: (context, index) {
@@ -313,11 +303,7 @@ class _AddCarButton extends StatelessWidget {
           shape: BoxShape.circle,
           color: AppColors.actionText.withValues(alpha: 0.12),
         ),
-        child: const Icon(
-          Icons.add,
-          size: 18,
-          color: AppColors.actionText,
-        ),
+        child: const Icon(Icons.add, size: 18, color: AppColors.actionText),
       ),
     );
   }

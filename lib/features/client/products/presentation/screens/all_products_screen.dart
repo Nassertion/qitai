@@ -226,9 +226,7 @@ class _AllProductsContentState extends ConsumerState<_AllProductsContent> {
 
                   // # Error State
                   if (state.errorMessage != null) {
-                    return Center(
-                      child: Text(state.errorMessage!),
-                    );
+                    return Center(child: Text(state.errorMessage!));
                   }
 
                   // # Empty State
@@ -242,21 +240,19 @@ class _AllProductsContentState extends ConsumerState<_AllProductsContent> {
                   // # Products Grid
                   return GridView.builder(
                     controller: _scrollController,
-                    itemCount: state.products.length +
-                        (state.isLoadingMore ? 1 : 0),
+                    itemCount:
+                        state.products.length + (state.isLoadingMore ? 1 : 0),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 16,
-                      mainAxisSpacing: 16,
-                      mainAxisExtent: 265,
-                    ),
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 16,
+                          mainAxisSpacing: 16,
+                          mainAxisExtent: 265,
+                        ),
                     itemBuilder: (context, index) {
                       // # Pagination Loading
                       if (index >= state.products.length) {
-                        return const Center(
-                          child: CustomLoading(),
-                        );
+                        return const Center(child: CustomLoading());
                       }
 
                       final product = state.products[index];
@@ -264,9 +260,7 @@ class _AllProductsContentState extends ConsumerState<_AllProductsContent> {
                       return AllProductCardWidget(
                         product: product,
                         onTap: () {
-                          context.push(
-                            "/product/${product.id}",
-                          );
+                          context.push("/product/${product.id}");
                         },
                       );
                     },

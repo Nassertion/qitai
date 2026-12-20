@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -7,16 +6,12 @@ import 'package:qitai/features/client/vehicles/presentation/provider/vehicle_not
 import 'package:qitai/features/client/vehicles/presentation/widgets/vehicle_selector_section.dart';
 
 class VehiclesWidget extends ConsumerStatefulWidget {
-  const VehiclesWidget({
-    super.key,
-    this.inlineSelection = false,
-  });
+  const VehiclesWidget({super.key, this.inlineSelection = false});
 
   final bool inlineSelection;
 
   @override
-  ConsumerState<VehiclesWidget> createState() =>
-      _VehiclesWidgetState();
+  ConsumerState<VehiclesWidget> createState() => _VehiclesWidgetState();
 }
 
 class _VehiclesWidgetState extends ConsumerState<VehiclesWidget> {
@@ -35,17 +30,13 @@ class _VehiclesWidgetState extends ConsumerState<VehiclesWidget> {
         return;
       }
 
-      unawaited(
-        ref.read(vehicleProvider.notifier).loadBrands(),
-      );
+      unawaited(ref.read(vehicleProvider.notifier).loadBrands());
     });
   }
 
   // # Build
   @override
   Widget build(BuildContext context) {
-    return VehicleSelectorSection(
-      inlineSelection: widget.inlineSelection,
-    );
+    return VehicleSelectorSection(inlineSelection: widget.inlineSelection);
   }
 }

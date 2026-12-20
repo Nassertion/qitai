@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:qitai/core/constants/colors.dart';
 import 'package:qitai/core/constants/spaces.dart';
@@ -27,9 +26,7 @@ class UserCarCardSkeleton extends StatelessWidget {
                 const Bone(
                   width: 80,
                   height: 80,
-                  borderRadius: BorderRadius.all(
-                    Radius.circular(8),
-                  ),
+                  borderRadius: BorderRadius.all(Radius.circular(8)),
                 ),
 
                 w16,
@@ -39,18 +36,12 @@ class UserCarCardSkeleton extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // # Car Name
-                      const Bone.text(
-                        width: double.infinity,
-                        fontSize: 14,
-                      ),
+                      const Bone.text(width: double.infinity, fontSize: 14),
 
                       h8,
 
                       // # VIN
-                      const Bone.text(
-                        width: 125,
-                        fontSize: 12,
-                      ),
+                      const Bone.text(width: 125, fontSize: 12),
 
                       h8,
 
@@ -71,10 +62,7 @@ class UserCarCardSkeleton extends StatelessWidget {
             // # Divider
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
-              child: Divider(
-                height: 1,
-                color: AppColors.border,
-              ),
+              child: Divider(height: 1, color: AppColors.border),
             ),
 
             // # Default Car And Delete
@@ -87,19 +75,14 @@ class UserCarCardSkeleton extends StatelessWidget {
                 Expanded(
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: Bone.text(
-                      width: 125,
-                      fontSize: 13,
-                    ),
+                    child: Bone.text(width: 125, fontSize: 13),
                   ),
                 ),
 
                 Bone(
                   width: 20,
                   height: 20,
-                  borderRadius: BorderRadius.all(
-                    Radius.circular(4),
-                  ),
+                  borderRadius: BorderRadius.all(Radius.circular(4)),
                 ),
 
                 SizedBox(width: 12),
@@ -113,20 +96,14 @@ class UserCarCardSkeleton extends StatelessWidget {
 }
 
 class UserCarsSkeleton extends StatelessWidget {
-  const UserCarsSkeleton({
-    super.key,
-    this.itemCount = 3,
-  });
+  const UserCarsSkeleton({super.key, this.itemCount = 3});
 
   final int itemCount;
 
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
-      padding: const EdgeInsets.only(
-        top: 16,
-        bottom: 24,
-      ),
+      padding: const EdgeInsets.only(top: 16, bottom: 24),
       itemCount: itemCount,
       separatorBuilder: (_, _) => h16,
       itemBuilder: (context, index) {

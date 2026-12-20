@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,12 +11,10 @@ import 'package:qitai/features/client/cart/data/repositories/cart_repository_imp
 
 class FakeCartRemoteDataSource extends CartRemoteDataSource {
   FakeCartRemoteDataSource()
-      : super(
-          dio: Dio(),
-          guestTokenStorage: GuestTokenStorage(
-            SharedPreferencesAsync(),
-          ),
-        );
+    : super(
+        dio: Dio(),
+        guestTokenStorage: GuestTokenStorage(SharedPreferencesAsync()),
+      );
 
   bool? receivedAuthentication;
   int? receivedProductId;
@@ -82,9 +79,7 @@ class FakeCartRemoteDataSource extends CartRemoteDataSource {
   });
 
   @override
-  Future<CartModel> getCart({
-    required bool isAuthenticated,
-  }) async {
+  Future<CartModel> getCart({required bool isAuthenticated}) async {
     receivedAuthentication = isAuthenticated;
     reloadCalls++;
     return model;
@@ -121,9 +116,7 @@ void main() {
 
   group('CartRepositoryImpl', () {
     test('getCart maps models to domain entities', () async {
-      final cart = await repository.getCart(
-        isAuthenticated: false,
-      );
+      final cart = await repository.getCart(isAuthenticated: false);
 
       expect(cart.id, 5);
       expect(cart.cartId, 5);
@@ -160,26 +153,26 @@ void main() {
       expect(cart.items.first.productId, 3);
     });
 
-    test('update forwards item ID, product ID, and absolute quantity', () async {
-      await repository.updateItem(
-        cartItemId: 5,
-        productId: 3,
-        quantity: 4,
-        isAuthenticated: true,
-      );
+    test(
+      'update forwards item ID, product ID, and absolute quantity',
+      () async {
+        await repository.updateItem(
+          cartItemId: 5,
+          productId: 3,
+          quantity: 4,
+          isAuthenticated: true,
+        );
 
-      expect(dataSource.updatedCartItemId, 5);
-      expect(dataSource.updatedProductId, 3);
-      expect(dataSource.updatedQuantity, 4);
-      expect(dataSource.receivedAuthentication, isTrue);
-      expect(dataSource.reloadCalls, 1);
-    });
+        expect(dataSource.updatedCartItemId, 5);
+        expect(dataSource.updatedProductId, 3);
+        expect(dataSource.updatedQuantity, 4);
+        expect(dataSource.receivedAuthentication, isTrue);
+        expect(dataSource.reloadCalls, 1);
+      },
+    );
 
     test('delete forwards item ID and refreshes cart', () async {
-      await repository.deleteItem(
-        cartItemId: 5,
-        isAuthenticated: false,
-      );
+      await repository.deleteItem(cartItemId: 5, isAuthenticated: false);
 
       expect(dataSource.deletedCartItemId, 5);
       expect(dataSource.reloadCalls, 1);
@@ -193,14 +186,9 @@ void main() {
     });
 
     test('domain cart items cannot be modified', () async {
-      final cart = await repository.getCart(
-        isAuthenticated: false,
-      );
+      final cart = await repository.getCart(isAuthenticated: false);
 
-      expect(
-        () => cart.items.clear(),
-        throwsUnsupportedError,
-      );
+      expect(() => cart.items.clear(), throwsUnsupportedError);
     });
   });
 }

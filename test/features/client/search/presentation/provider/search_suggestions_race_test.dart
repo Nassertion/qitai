@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,15 +10,12 @@ import 'package:qitai/features/client/search/presentation/provider/search_notifi
 import 'package:qitai/features/client/search/presentation/provider/search_suggestions_provider.dart';
 
 // # Fake Search Suggestions Repository
-class FakeSearchSuggestionsRepository
-    implements SearchSuggestionRepository {
+class FakeSearchSuggestionsRepository implements SearchSuggestionRepository {
   final requests = <Completer<List<SearchSuggestion>>>[];
   final queries = <String>[];
 
   @override
-  Future<List<SearchSuggestion>> getSuggestions({
-    required String query,
-  }) {
+  Future<List<SearchSuggestion>> getSuggestions({required String query}) {
     queries.add(query);
 
     final request = Completer<List<SearchSuggestion>>();
@@ -48,16 +44,11 @@ void main() {
       addTearDown(container.dispose);
 
       // # Keep Provider Alive
-      final subscription = container.listen(
-        searchProvider,
-        (_, _) {},
-      );
+      final subscription = container.listen(searchProvider, (_, _) {});
 
       addTearDown(subscription.close);
 
-      final notifier = container.read(
-        searchProvider.notifier,
-      );
+      final notifier = container.read(searchProvider.notifier);
 
       // # Set Search Query
       notifier.onQueryChanged('TOYOTA');
@@ -79,10 +70,7 @@ void main() {
       await requestB;
 
       expect(
-        identical(
-          container.read(searchProvider).suggestions,
-          newerSuggestions,
-        ),
+        identical(container.read(searchProvider).suggestions, newerSuggestions),
         isTrue,
         reason: 'Newer suggestions should be displayed.',
       );

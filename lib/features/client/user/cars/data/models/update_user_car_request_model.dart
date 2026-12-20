@@ -1,4 +1,3 @@
-
 import 'package:qitai/features/client/user/cars/data/models/user_car_request_model.dart';
 
 class UpdateUserCarRequestModel {
@@ -24,8 +23,6 @@ class UpdateUserCarRequestModel {
     'year_id': yearId,
     'vin': vin,
     'nickname': nickname,
-    'attributes': attributes
-        .map((attribute) => attribute.toJson())
-        .toList(),
+    'attributes': attributes.map((attribute) => attribute.toJson()).toList(),
   };
 }

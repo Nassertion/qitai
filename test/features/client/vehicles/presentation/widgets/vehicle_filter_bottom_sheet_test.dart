@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -9,13 +8,9 @@ import 'package:qitai/features/client/vehicles/domain/entities/car_brand.dart';
 import 'package:qitai/features/client/vehicles/presentation/widgets/vehicle_filter_bottom_sheet.dart';
 
 // # Fake State For Widget Testing
-final testBrandsProvider = StateProvider<List<CarBrand>>(
-  (ref) => const [],
-);
+final testBrandsProvider = StateProvider<List<CarBrand>>((ref) => const []);
 
-final testBrandsLoadingProvider = StateProvider<bool>(
-  (ref) => true,
-);
+final testBrandsLoadingProvider = StateProvider<bool>((ref) => true);
 
 void main() {
   testWidgets(
@@ -26,15 +21,9 @@ void main() {
 
       addTearDown(container.dispose);
 
-      const toyota = CarBrand(
-        id: 1,
-        name: 'Toyota',
-      );
+      const toyota = CarBrand(id: 1, name: 'Toyota');
 
-      const hyundai = CarBrand(
-        id: 2,
-        name: 'Hyundai',
-      );
+      const hyundai = CarBrand(id: 2, name: 'Hyundai');
 
       CarBrand? selectedBrand;
 
@@ -55,8 +44,7 @@ void main() {
                           getLabel: (brand) => brand.name,
 
                           // # Reactive State
-                          watchItems: (ref) =>
-                              ref.watch(testBrandsProvider),
+                          watchItems: (ref) => ref.watch(testBrandsProvider),
                           watchLoading: (ref) =>
                               ref.watch(testBrandsLoadingProvider),
 
@@ -78,25 +66,14 @@ void main() {
       // # Open Before Loading Completes
       await tester.tap(find.text('فتح البراند'));
       await tester.pump();
-      await tester.pump(
-        const Duration(milliseconds: 300),
-      );
+      await tester.pump(const Duration(milliseconds: 300));
 
       // # Skeleton Must Be Visible
-      expect(
-        find.text('اختر نوع البراند'),
-        findsOneWidget,
-      );
+      expect(find.text('اختر نوع البراند'), findsOneWidget);
 
-      expect(
-        find.byType(AppSkeleton),
-        findsWidgets,
-      );
+      expect(find.byType(AppSkeleton), findsWidgets);
 
-      expect(
-        find.text('لا توجد خيارات متاحة'),
-        findsNothing,
-      );
+      expect(find.text('لا توجد خيارات متاحة'), findsNothing);
 
       expect(find.text('Toyota'), findsNothing);
 
@@ -106,39 +83,21 @@ void main() {
         hyundai,
       ];
 
-      container.read(testBrandsLoadingProvider.notifier).state =
-          false;
+      container.read(testBrandsLoadingProvider.notifier).state = false;
 
       await tester.pump();
-      await tester.pump(
-        const Duration(milliseconds: 300),
-      );
+      await tester.pump(const Duration(milliseconds: 300));
 
       // # Brands Must Appear Without Reopening
-      expect(
-        find.text('اختر نوع البراند'),
-        findsOneWidget,
-      );
+      expect(find.text('اختر نوع البراند'), findsOneWidget);
 
-      expect(
-        find.byType(AppSkeleton),
-        findsNothing,
-      );
+      expect(find.byType(AppSkeleton), findsNothing);
 
-      expect(
-        find.text('Toyota'),
-        findsOneWidget,
-      );
+      expect(find.text('Toyota'), findsOneWidget);
 
-      expect(
-        find.text('Hyundai'),
-        findsOneWidget,
-      );
+      expect(find.text('Hyundai'), findsOneWidget);
 
-      expect(
-        find.text('لا توجد خيارات متاحة'),
-        findsNothing,
-      );
+      expect(find.text('لا توجد خيارات متاحة'), findsNothing);
 
       // # Select Brand
       await tester.tap(find.text('Toyota'));
@@ -147,10 +106,7 @@ void main() {
       expect(selectedBrand?.id, 1);
 
       // # Bottom Sheet Must Close
-      expect(
-        find.text('اختر نوع البراند'),
-        findsNothing,
-      );
+      expect(find.text('اختر نوع البراند'), findsNothing);
     },
   );
 }

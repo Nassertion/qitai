@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:qitai/features/client/cart/data/models/cart_item_model.dart';
@@ -61,10 +60,7 @@ void main() {
         'image': 'https://example.com/product.png',
       });
 
-      expect(
-        item.imageUrl,
-        'https://example.com/product.png',
-      );
+      expect(item.imageUrl, 'https://example.com/product.png');
     });
 
     test('distinguishes cart item ID from product ID', () {
@@ -100,11 +96,7 @@ void main() {
 
     test('supports an empty cart', () {
       final cart = CartModel.fromJson(
-        cartResponse(
-          items: [],
-          itemsCount: 0,
-          subtotal: 0,
-        ),
+        cartResponse(items: [], itemsCount: 0, subtotal: 0),
       );
 
       expect(cart.items, isEmpty);
@@ -113,9 +105,7 @@ void main() {
     });
 
     test('keeps the subtotal returned by the backend', () {
-      final cart = CartModel.fromJson(
-        cartResponse(subtotal: 100),
-      );
+      final cart = CartModel.fromJson(cartResponse(subtotal: 100));
 
       expect(cart.subtotal, 100);
       expect(cart.items.first.lineTotal, 120);
@@ -124,18 +114,12 @@ void main() {
     test('does not allow modifying items directly', () {
       final cart = CartModel.fromJson(cartResponse());
 
-      expect(
-        () => cart.items.clear(),
-        throwsUnsupportedError,
-      );
+      expect(() => cart.items.clear(), throwsUnsupportedError);
     });
 
     test('throws when the data wrapper is missing', () {
       expect(
-        () => CartModel.fromJson({
-          'cart_id': 5,
-          'items': [],
-        }),
+        () => CartModel.fromJson({'cart_id': 5, 'items': []}),
         throwsA(isA<TypeError>()),
       );
     });

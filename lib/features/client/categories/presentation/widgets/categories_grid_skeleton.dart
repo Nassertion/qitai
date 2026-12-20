@@ -1,24 +1,19 @@
-
 import 'package:flutter/material.dart';
 import 'package:qitai/core/widgets/app_skeleton.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class CategoriesGridSkeleton extends StatelessWidget {
-  const CategoriesGridSkeleton({
-    super.key,
-    this.itemCount = 6,
-  });
+  const CategoriesGridSkeleton({super.key, this.itemCount = 6});
 
   final int itemCount;
 
   // # Grid Layout
-  static const gridDelegate =
-      SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
-        childAspectRatio: 0.73,
-      );
+  static const gridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: 2,
+    crossAxisSpacing: 16,
+    mainAxisSpacing: 16,
+    childAspectRatio: 0.73,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -46,19 +41,14 @@ class _CategoryCardSkeleton extends StatelessWidget {
           const Expanded(
             child: Bone(
               width: double.infinity,
-              borderRadius: BorderRadius.all(
-                Radius.circular(12),
-              ),
+              borderRadius: BorderRadius.all(Radius.circular(12)),
             ),
           ),
 
           const SizedBox(height: 12),
 
           // # Category Name
-          const Bone.text(
-            width: 100,
-            fontSize: 14,
-          ),
+          const Bone.text(width: 100, fontSize: 14),
 
           const SizedBox(height: 12),
         ],

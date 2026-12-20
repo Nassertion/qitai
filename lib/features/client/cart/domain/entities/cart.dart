@@ -1,4 +1,3 @@
-
 import 'package:qitai/features/client/cart/domain/entities/cart_item.dart';
 
 class Cart {

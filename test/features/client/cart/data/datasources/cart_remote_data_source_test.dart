@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -205,14 +204,17 @@ void main() {
       expect(lastRequest.headers['X-Guest-Token'], guestToken);
     });
 
-    test('DELETE clear uses authenticated session without guest token', () async {
-      await dataSource.clearCart(isAuthenticated: true);
+    test(
+      'DELETE clear uses authenticated session without guest token',
+      () async {
+        await dataSource.clearCart(isAuthenticated: true);
 
-      expect(lastRequest.method, 'DELETE');
-      expect(lastRequest.path, '/cart/clear');
-      expect(lastRequest.headers.containsKey('X-Guest-Token'), isFalse);
-      expect(tokenGenerationCount, 0);
-    });
+        expect(lastRequest.method, 'DELETE');
+        expect(lastRequest.path, '/cart/clear');
+        expect(lastRequest.headers.containsKey('X-Guest-Token'), isFalse);
+        expect(tokenGenerationCount, 0);
+      },
+    );
 
     test('PATCH rejects invalid quantity before network request', () async {
       expect(

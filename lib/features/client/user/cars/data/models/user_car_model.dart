@@ -1,4 +1,3 @@
-
 import 'package:qitai/features/client/user/cars/data/models/user_car_vehicle_model.dart';
 import 'package:qitai/features/client/user/cars/domain/entities/user_car.dart';
 
@@ -31,9 +30,7 @@ class UserCarModel {
       userId: json['user_id'] as int?,
       vehicleId: json['vehicle_id'] as int?,
       nickname: json['nickname'] as String?,
-      isDefault:
-          json['is_default'] == true ||
-          json['is_default'] == 1,
+      isDefault: json['is_default'] == true || json['is_default'] == 1,
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
           : null,

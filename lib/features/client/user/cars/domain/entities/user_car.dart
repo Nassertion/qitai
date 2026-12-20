@@ -1,4 +1,3 @@
-
 import 'user_car_vehicle.dart';
 
 class UserCar {
@@ -33,9 +32,7 @@ class UserCar {
     final year = vehicle.year;
 
     if (modelName != null && modelName.isNotEmpty) {
-      return year == null
-          ? modelName
-          : '$modelName $year';
+      return year == null ? modelName : '$modelName $year';
     }
 
     return year == null ? 'سيارتي' : 'سيارتي $year';

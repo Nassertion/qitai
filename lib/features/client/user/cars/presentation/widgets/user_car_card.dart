@@ -105,7 +105,8 @@ class UserCarCard extends StatelessWidget {
                       children: [
                         if (transmission != null)
                           _AttributeChip(
-                            icon: 'assets/icons/vehicles/manual-transmission.svg',
+                            icon:
+                                'assets/icons/vehicles/manual-transmission.svg',
                             text: transmission,
                           ),
                         if (engine != null)
@@ -153,12 +154,8 @@ class UserCarCard extends StatelessWidget {
               const Spacer(),
               IconButton(
                 tooltip: 'تعديل السيارة',
-                onPressed:
-                    (isDeleting || isSettingDefault) ? null : onEdit,
-                icon: const Icon(
-                  Icons.edit_outlined,
-                  size: 20,
-                ),
+                onPressed: (isDeleting || isSettingDefault) ? null : onEdit,
+                icon: const Icon(Icons.edit_outlined, size: 20),
                 color: AppColors.actionText,
               ),
               isDeleting
@@ -188,10 +185,7 @@ class UserCarCard extends StatelessWidget {
 }
 
 class _AttributeChip extends StatelessWidget {
-  const _AttributeChip({
-    required this.icon,
-    required this.text,
-  });
+  const _AttributeChip({required this.icon, required this.text});
 
   final String icon;
   final String text;
@@ -201,11 +195,7 @@ class _AttributeChip extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SvgPicture.asset(
-          icon,
-          width: 19,
-          height: 19,
-        ),
+        SvgPicture.asset(icon, width: 19, height: 19),
         w4,
         Text(
           text,
@@ -219,10 +209,7 @@ class _AttributeChip extends StatelessWidget {
 }
 
 class _DefaultRadio extends StatelessWidget {
-  const _DefaultRadio({
-    required this.isSelected,
-    required this.isLoading,
-  });
+  const _DefaultRadio({required this.isSelected, required this.isLoading});
 
   final bool isSelected;
   final bool isLoading;
@@ -235,15 +222,10 @@ class _DefaultRadio extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: isSelected
-            ? AppColors.actionText
-            : AppColors.inputFieldAndCards,
+        color: isSelected ? AppColors.actionText : AppColors.inputFieldAndCards,
         border: isSelected
             ? null
-            : Border.all(
-                color: AppColors.border,
-                width: 1,
-              ),
+            : Border.all(color: AppColors.border, width: 1),
       ),
       child: isLoading
           ? const SizedBox(
@@ -255,12 +237,8 @@ class _DefaultRadio extends StatelessWidget {
               ),
             )
           : isSelected
-              ? const Icon(
-                  Icons.check,
-                  size: 18,
-                  color: AppColors.whiteText,
-                )
-              : null,
+          ? const Icon(Icons.check, size: 18, color: AppColors.whiteText)
+          : null,
     );
   }
 }

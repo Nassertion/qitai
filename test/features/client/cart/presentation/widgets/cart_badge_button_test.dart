@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,10 +52,7 @@ class FakeBadgeCartRepository implements CartRepository {
   }
 }
 
-CartItem _item({
-  required int id,
-  required int quantity,
-}) {
+CartItem _item({required int id, required int quantity}) {
   return CartItem(
     id: id,
     productId: id,
@@ -76,10 +72,7 @@ Cart _cart(List<CartItem> items) {
     id: 1,
     cartId: 1,
     itemsCount: items.length,
-    subtotal: items.fold<int>(
-      0,
-      (sum, item) => sum + item.lineTotal,
-    ),
+    subtotal: items.fold<int>(0, (sum, item) => sum + item.lineTotal),
     items: items,
   );
 }
@@ -93,12 +86,8 @@ void main() {
 
     container = ProviderContainer(
       overrides: [
-        authProvider.overrideWithValue(
-          const Unauthenticated(),
-        ),
-        cartRepositoryProvider.overrideWith(
-          (ref) => repository,
-        ),
+        authProvider.overrideWithValue(const Unauthenticated()),
+        cartRepositoryProvider.overrideWith((ref) => repository),
       ],
     );
   });
@@ -114,9 +103,7 @@ void main() {
         child: const MaterialApp(
           home: Scaffold(
             body: Center(
-              child: CartQuantityBadge(
-                child: Icon(Icons.shopping_cart),
-              ),
+              child: CartQuantityBadge(child: Icon(Icons.shopping_cart)),
             ),
           ),
         ),
@@ -127,107 +114,84 @@ void main() {
   }
 
   Future<void> refreshBadge(WidgetTester tester) async {
-    await container
-        .read(remoteCartProvider(false).notifier)
-        .reload();
+    await container.read(remoteCartProvider(false).notifier).reload();
 
     await tester.pumpAndSettle();
   }
 
-  testWidgets(
-    'empty cart does not show a numeric badge',
-    (tester) async {
-      repository.currentCart = _cart([]);
+  testWidgets('empty cart does not show a numeric badge', (tester) async {
+    repository.currentCart = _cart([]);
 
-      await pumpBadge(tester);
+    await pumpBadge(tester);
 
-      expect(
-        find.byIcon(Icons.shopping_cart),
-        findsOneWidget,
-      );
+    expect(find.byIcon(Icons.shopping_cart), findsOneWidget);
 
-      expect(find.text('1'), findsNothing);
-      expect(find.text('0'), findsNothing);
-    },
-  );
+    expect(find.text('1'), findsNothing);
+    expect(find.text('0'), findsNothing);
+  });
 
-  testWidgets(
-    'one product with quantity five displays one',
-    (tester) async {
-      repository.currentCart = _cart([
-        _item(id: 10, quantity: 5),
-      ]);
+  testWidgets('one product with quantity five displays one', (tester) async {
+    repository.currentCart = _cart([_item(id: 10, quantity: 5)]);
 
-      await pumpBadge(tester);
+    await pumpBadge(tester);
 
-      expect(find.text('1'), findsOneWidget);
-      expect(find.text('5'), findsNothing);
-    },
-  );
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('5'), findsNothing);
+  });
 
-  testWidgets(
-    'two products display two regardless of quantities',
-    (tester) async {
-      repository.currentCart = _cart([
-        _item(id: 10, quantity: 5),
-        _item(id: 20, quantity: 3),
-      ]);
+  testWidgets('two products display two regardless of quantities', (
+    tester,
+  ) async {
+    repository.currentCart = _cart([
+      _item(id: 10, quantity: 5),
+      _item(id: 20, quantity: 3),
+    ]);
 
-      await pumpBadge(tester);
+    await pumpBadge(tester);
 
-      expect(find.text('2'), findsOneWidget);
-      expect(find.text('8'), findsNothing);
-    },
-  );
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('8'), findsNothing);
+  });
 
-  testWidgets(
-    'badge updates when product count changes',
-    (tester) async {
-      repository.currentCart = _cart([
-        _item(id: 10, quantity: 1),
-      ]);
+  testWidgets('badge updates when product count changes', (tester) async {
+    repository.currentCart = _cart([_item(id: 10, quantity: 1)]);
 
-      await pumpBadge(tester);
+    await pumpBadge(tester);
 
-      expect(find.text('1'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
 
-      // Increase quantity of the same product.
-      repository.currentCart = _cart([
-        _item(id: 10, quantity: 7),
-      ]);
+    // Increase quantity of the same product.
+    repository.currentCart = _cart([_item(id: 10, quantity: 7)]);
 
-      await refreshBadge(tester);
+    await refreshBadge(tester);
 
-      // Number of distinct products must remain one.
-      expect(find.text('1'), findsOneWidget);
-      expect(find.text('7'), findsNothing);
+    // Number of distinct products must remain one.
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('7'), findsNothing);
 
-      // Add a different product.
-      repository.currentCart = _cart([
-        _item(id: 10, quantity: 7),
-        _item(id: 20, quantity: 2),
-      ]);
+    // Add a different product.
+    repository.currentCart = _cart([
+      _item(id: 10, quantity: 7),
+      _item(id: 20, quantity: 2),
+    ]);
 
-      await refreshBadge(tester);
+    await refreshBadge(tester);
 
-      expect(find.text('2'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
 
-      // Delete the second product.
-      repository.currentCart = _cart([
-        _item(id: 10, quantity: 7),
-      ]);
+    // Delete the second product.
+    repository.currentCart = _cart([_item(id: 10, quantity: 7)]);
 
-      await refreshBadge(tester);
+    await refreshBadge(tester);
 
-      expect(find.text('1'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
 
-      // Clear the cart.
-      repository.currentCart = _cart([]);
+    // Clear the cart.
+    repository.currentCart = _cart([]);
 
-      await refreshBadge(tester);
+    await refreshBadge(tester);
 
-      expect(find.text('1'), findsNothing);
-      expect(find.text('2'), findsNothing);
-    },
-  );
+    expect(find.text('1'), findsNothing);
+    expect(find.text('2'), findsNothing);
+  });
 }

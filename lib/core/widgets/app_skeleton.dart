@@ -1,12 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class AppSkeleton extends StatelessWidget {
-  const AppSkeleton({
-    super.key,
-    required this.child,
-  });
+  const AppSkeleton({super.key, required this.child});
 
   final Widget child;
 

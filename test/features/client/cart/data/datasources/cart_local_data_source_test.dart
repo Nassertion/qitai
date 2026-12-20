@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -83,11 +82,7 @@ void main() {
       final secondWrite = dataSource.saveCart([battery, filter]);
       final thirdWrite = dataSource.saveCart([filter]);
 
-      await Future.wait([
-        firstWrite,
-        secondWrite,
-        thirdWrite,
-      ]);
+      await Future.wait([firstWrite, secondWrite, thirdWrite]);
 
       final restored = await dataSource.getCart();
 
@@ -98,10 +93,7 @@ void main() {
     test('throws FormatException for corrupted JSON', () async {
       await preferences.setString(storageKey, '{invalid json');
 
-      await expectLater(
-        dataSource.getCart(),
-        throwsFormatException,
-      );
+      await expectLater(dataSource.getCart(), throwsFormatException);
 
       final stored = await preferences.getString(storageKey);
 
@@ -109,15 +101,9 @@ void main() {
     });
 
     test('rejects JSON that is not a list', () async {
-      await preferences.setString(
-        storageKey,
-        jsonEncode({'product_id': 5}),
-      );
+      await preferences.setString(storageKey, jsonEncode({'product_id': 5}));
 
-      await expectLater(
-        dataSource.getCart(),
-        throwsFormatException,
-      );
+      await expectLater(dataSource.getCart(), throwsFormatException);
     });
 
     test('rejects cart containing invalid items', () async {
@@ -137,10 +123,7 @@ void main() {
         ]),
       );
 
-      await expectLater(
-        dataSource.getCart(),
-        throwsFormatException,
-      );
+      await expectLater(dataSource.getCart(), throwsFormatException);
     });
 
     test('can save an empty cart', () async {

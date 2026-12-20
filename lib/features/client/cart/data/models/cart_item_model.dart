@@ -1,4 +1,3 @@
-
 class CartItemModel {
   final int id;
   final int productId;

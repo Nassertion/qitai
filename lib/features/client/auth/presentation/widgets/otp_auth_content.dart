@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -13,14 +12,10 @@ import 'package:qitai/features/client/auth/presentation/providers/auth_notifier.
 class OtpAuthContent extends ConsumerStatefulWidget {
   final String phone;
 
-  const OtpAuthContent({
-    super.key,
-    required this.phone,
-  });
+  const OtpAuthContent({super.key, required this.phone});
 
   @override
-  ConsumerState<OtpAuthContent> createState() =>
-      _OtpAuthContentState();
+  ConsumerState<OtpAuthContent> createState() => _OtpAuthContentState();
 }
 
 class _OtpAuthContentState extends ConsumerState<OtpAuthContent> {
@@ -53,15 +48,9 @@ class _OtpAuthContentState extends ConsumerState<OtpAuthContent> {
   void initState() {
     super.initState();
 
-    _controllers = List.generate(
-      _otpLength,
-      (_) => TextEditingController(),
-    );
+    _controllers = List.generate(_otpLength, (_) => TextEditingController());
 
-    _focusNodes = List.generate(
-      _otpLength,
-      (_) => FocusNode(),
-    );
+    _focusNodes = List.generate(_otpLength, (_) => FocusNode());
 
     _startTimer();
 
@@ -75,21 +64,18 @@ class _OtpAuthContentState extends ConsumerState<OtpAuthContent> {
   void _startTimer() {
     _timer?.cancel();
 
-    _timer = Timer.periodic(
-      const Duration(seconds: 1),
-      (timer) {
-        if (_remainingSeconds == 0) {
-          timer.cancel();
-          return;
-        }
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_remainingSeconds == 0) {
+        timer.cancel();
+        return;
+      }
 
-        if (mounted) {
-          setState(() {
-            _remainingSeconds--;
-          });
-        }
-      },
-    );
+      if (mounted) {
+        setState(() {
+          _remainingSeconds--;
+        });
+      }
+    });
   }
 
   Future<void> _verifyOtp() async {
@@ -103,10 +89,9 @@ class _OtpAuthContentState extends ConsumerState<OtpAuthContent> {
     });
 
     try {
-      await ref.read(authProvider.notifier).verifyOtp(
-        phone: widget.phone,
-        code: _otpCode,
-      );
+      await ref
+          .read(authProvider.notifier)
+          .verifyOtp(phone: widget.phone, code: _otpCode);
 
       if (!mounted) return;
 
@@ -125,9 +110,7 @@ class _OtpAuthContentState extends ConsumerState<OtpAuthContent> {
     } catch (_) {
       if (!mounted) return;
 
-      _showErrorMessage(
-        'تعذر التحقق من الرمز، حاول مرة أخرى.',
-      );
+      _showErrorMessage('تعذر التحقق من الرمز، حاول مرة أخرى.');
     } finally {
       if (mounted) {
         setState(() {
@@ -164,9 +147,7 @@ class _OtpAuthContentState extends ConsumerState<OtpAuthContent> {
     } catch (_) {
       if (!mounted) return;
 
-      _showErrorMessage(
-        'تعذر إعادة إرسال الرمز، حاول مرة أخرى.',
-      );
+      _showErrorMessage('تعذر إعادة إرسال الرمز، حاول مرة أخرى.');
     } finally {
       if (mounted) {
         setState(() {
@@ -177,11 +158,9 @@ class _OtpAuthContentState extends ConsumerState<OtpAuthContent> {
   }
 
   void _showErrorMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-      ),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   // # Handle OTP Input And Paste
@@ -233,10 +212,7 @@ class _OtpAuthContentState extends ConsumerState<OtpAuthContent> {
     });
   }
 
-  KeyEventResult _handleKeyEvent(
-    KeyEvent event,
-    int index,
-  ) {
+  KeyEventResult _handleKeyEvent(KeyEvent event, int index) {
     if (event is KeyDownEvent &&
         event.logicalKey == LogicalKeyboardKey.backspace &&
         _controllers[index].text.isEmpty &&
@@ -255,13 +231,9 @@ class _OtpAuthContentState extends ConsumerState<OtpAuthContent> {
   }
 
   String _formattedTime() {
-    final minutes = (_remainingSeconds ~/ 60)
-        .toString()
-        .padLeft(2, '0');
+    final minutes = (_remainingSeconds ~/ 60).toString().padLeft(2, '0');
 
-    final seconds = (_remainingSeconds % 60)
-        .toString()
-        .padLeft(2, '0');
+    final seconds = (_remainingSeconds % 60).toString().padLeft(2, '0');
 
     return '$minutes:$seconds';
   }
@@ -316,9 +288,7 @@ class _OtpAuthContentState extends ConsumerState<OtpAuthContent> {
                   // Allow a complete code to be pasted.
                   // Distribution happens in _onCodeChanged.
                   maxLength: _otpLength,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                  ],
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
 
                   onChanged: (value) {
                     _onCodeChanged(value, index);
@@ -332,15 +302,11 @@ class _OtpAuthContentState extends ConsumerState<OtpAuthContent> {
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(
-                        color: Colors.grey.shade300,
-                      ),
+                      borderSide: BorderSide(color: Colors.grey.shade300),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(
-                        color: AppColors.onPrimary,
-                      ),
+                      borderSide: const BorderSide(color: AppColors.onPrimary),
                     ),
                   ),
                 ),
@@ -367,9 +333,7 @@ class _OtpAuthContentState extends ConsumerState<OtpAuthContent> {
         SizedBox(
           height: 55,
           child: ElevatedButton(
-            onPressed: _isValidOtp && !_isLoading
-                ? _verifyOtp
-                : null,
+            onPressed: _isValidOtp && !_isLoading ? _verifyOtp : null,
             style: ElevatedButton.styleFrom(
               backgroundColor: _isValidOtp && !_isLoading
                   ? AppColors.primaryButton
@@ -382,9 +346,7 @@ class _OtpAuthContentState extends ConsumerState<OtpAuthContent> {
                 ? const SizedBox(
                     width: 20,
                     height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                    ),
+                    child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : Text(
                     'التحقق',

@@ -1,4 +1,3 @@
-
 import 'package:qitai/features/client/cart/data/models/cart_item_model.dart';
 
 class CartModel {
@@ -28,9 +27,7 @@ class CartModel {
       subtotal: (data['subtotal'] as num).toInt(),
       items: List.unmodifiable(
         itemsJson.map(
-          (item) => CartItemModel.fromJson(
-            item as Map<String, dynamic>,
-          ),
+          (item) => CartItemModel.fromJson(item as Map<String, dynamic>),
         ),
       ),
     );

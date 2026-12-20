@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,9 +38,7 @@ class TestVehicleScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ProviderScope(
-      overrides: [
-        vehicleProvider.overrideWith(TestVehicleNotifier.new),
-      ],
+      overrides: [vehicleProvider.overrideWith(TestVehicleNotifier.new)],
       child: Consumer(
         builder: (context, ref, child) {
           final state = ref.watch(vehicleProvider);
@@ -69,88 +66,64 @@ class TestVehicleScreen extends StatelessWidget {
 }
 
 void main() {
-  testWidgets(
-    'Vehicle filters remain independent between search and add car',
-    (tester) async {
-      // # Arrange
-      const toyota = CarBrand(id: 1, name: 'Toyota');
-      const hyundai = CarBrand(id: 2, name: 'Hyundai');
+  testWidgets('Vehicle filters remain independent between search and add car', (
+    tester,
+  ) async {
+    // # Arrange
+    const toyota = CarBrand(id: 1, name: 'Toyota');
+    const hyundai = CarBrand(id: 2, name: 'Hyundai');
 
-      await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: Scaffold(
-              body: Column(
-                children: [
-                  TestVehicleScreen(
-                    screenName: 'search',
-                    brand: toyota,
-                  ),
-                  TestVehicleScreen(
-                    screenName: 'add-car',
-                    brand: hyundai,
-                  ),
-                ],
-              ),
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: Column(
+              children: [
+                TestVehicleScreen(screenName: 'search', brand: toyota),
+                TestVehicleScreen(screenName: 'add-car', brand: hyundai),
+              ],
             ),
           ),
         ),
-      );
+      ),
+    );
 
-      // # Both Scopes Start Empty
-      expect(
-        find.byKey(const Key('search-brand')),
-        findsOneWidget,
-      );
+    // # Both Scopes Start Empty
+    expect(find.byKey(const Key('search-brand')), findsOneWidget);
 
-      expect(
-        find.byKey(const Key('add-car-brand')),
-        findsOneWidget,
-      );
+    expect(find.byKey(const Key('add-car-brand')), findsOneWidget);
 
-      expect(
-        find.text('No brand selected'),
-        findsNWidgets(2),
-      );
+    expect(find.text('No brand selected'), findsNWidgets(2));
 
-      // # Select Toyota In Search
-      await tester.tap(find.byKey(const Key('search-select')));
-      await tester.pump();
+    // # Select Toyota In Search
+    await tester.tap(find.byKey(const Key('search-select')));
+    await tester.pump();
 
-      expect(
-        tester.widget<Text>(
-          find.byKey(const Key('search-brand')),
-        ).data,
-        'Toyota',
-      );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('search-brand'))).data,
+      'Toyota',
+    );
 
-      // # Add Car Must Remain Unchanged
-      expect(
-        tester.widget<Text>(
-          find.byKey(const Key('add-car-brand')),
-        ).data,
-        'No brand selected',
-      );
+    // # Add Car Must Remain Unchanged
+    expect(
+      tester.widget<Text>(find.byKey(const Key('add-car-brand'))).data,
+      'No brand selected',
+    );
 
-      // # Select Hyundai In Add Car
-      await tester.tap(find.byKey(const Key('add-car-select')));
-      await tester.pump();
+    // # Select Hyundai In Add Car
+    await tester.tap(find.byKey(const Key('add-car-select')));
+    await tester.pump();
 
-      // # Search Must Still Have Toyota
-      expect(
-        tester.widget<Text>(
-          find.byKey(const Key('search-brand')),
-        ).data,
-        'Toyota',
-      );
+    // # Search Must Still Have Toyota
+    expect(
+      tester.widget<Text>(find.byKey(const Key('search-brand'))).data,
+      'Toyota',
+    );
 
-      // # Add Car Must Have Hyundai
-      expect(
-        tester.widget<Text>(
-          find.byKey(const Key('add-car-brand')),
-        ).data,
-        'Hyundai',
-      );
-    },
-  );
+    // # Add Car Must Have Hyundai
+    expect(
+      tester.widget<Text>(find.byKey(const Key('add-car-brand'))).data,
+      'Hyundai',
+    );
+  });
 }

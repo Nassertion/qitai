@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -31,8 +30,7 @@ class ClientHomeScreen extends ConsumerStatefulWidget {
   const ClientHomeScreen({super.key});
 
   @override
-  ConsumerState<ClientHomeScreen> createState() =>
-      _ClientHomeScreenState();
+  ConsumerState<ClientHomeScreen> createState() => _ClientHomeScreenState();
 }
 
 class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
@@ -55,9 +53,7 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'تعذر تغيير السيارة الافتراضية، حاول مرة أخرى.',
-          ),
+          content: Text('تعذر تغيير السيارة الافتراضية، حاول مرة أخرى.'),
         ),
       );
     } finally {
@@ -88,21 +84,15 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
   }
 
   // # Cars Section
-  Widget _buildCarsSection({
-    required AsyncValue<List<UserCar>> userCarsAsync,
-  }) {
+  Widget _buildCarsSection({required AsyncValue<List<UserCar>> userCarsAsync}) {
     return userCarsAsync.when(
       skipLoadingOnRefresh: false,
 
-      loading: () => HomeCarsSkeleton(
-        carCount: userCarsAsync.value?.length ?? 3,
-      ),
+      loading: () =>
+          HomeCarsSkeleton(carCount: userCarsAsync.value?.length ?? 3),
 
       error: (error, stack) => Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 8,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Row(
           children: [
             Expanded(
@@ -123,12 +113,9 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
       ),
 
       data: (cars) {
-        final sortedCars = [...cars]
-          ..sort(
-            (a, b) => (b.isDefault ? 1 : 0).compareTo(
-              a.isDefault ? 1 : 0,
-            ),
-          );
+        final sortedCars = [
+          ...cars,
+        ]..sort((a, b) => (b.isDefault ? 1 : 0).compareTo(a.isDefault ? 1 : 0));
 
         return Align(
           alignment: AlignmentDirectional.centerStart,
@@ -163,25 +150,21 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
   }
 
   // # Product Grid Layout
-  static const _productGridDelegate =
-      SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
-        mainAxisExtent: 260,
-      );
+  static const _productGridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: 2,
+    crossAxisSpacing: 16,
+    mainAxisSpacing: 16,
+    mainAxisExtent: 260,
+  );
 
   // # Products Skeleton
   Widget _buildProductsSkeleton() {
     return SliverPadding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 90),
       sliver: SliverGrid(
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            return const AllProductCardSkeleton();
-          },
-          childCount: 4,
-        ),
+        delegate: SliverChildBuilderDelegate((context, index) {
+          return const AllProductCardSkeleton();
+        }, childCount: 4),
         gridDelegate: _productGridDelegate,
       ),
     );
@@ -192,27 +175,20 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
     try {
       // # Refresh Categories
       ref.invalidate(categoriesProvider);
-      final categoriesFuture = ref.read(
-        categoriesProvider.future,
-      );
+      final categoriesFuture = ref.read(categoriesProvider.future);
 
       // # Refresh Products
       final productsFuture = ref
           .read(allProductsProvider.notifier)
           .loadProducts();
 
-      final futures = <Future<dynamic>>[
-        categoriesFuture,
-        productsFuture,
-      ];
+      final futures = <Future<dynamic>>[categoriesFuture, productsFuture];
 
       // # Refresh User Cars
       if (isAuthenticated) {
         ref.invalidate(userCarsProvider);
 
-        futures.add(
-          ref.read(userCarsProvider.future),
-        );
+        futures.add(ref.read(userCarsProvider.future));
       }
 
       // # Run Requests In Parallel
@@ -222,9 +198,7 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'تعذر تحديث بعض البيانات، حاول مرة أخرى.',
-          ),
+          content: Text('تعذر تحديث بعض البيانات، حاول مرة أخرى.'),
         ),
       );
     }
@@ -239,9 +213,7 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
     final categoriesAsync = ref.watch(categoriesProvider);
     final productsState = ref.watch(allProductsProvider);
 
-    final userCarsAsync = isAuthenticated
-        ? ref.watch(userCarsProvider)
-        : null;
+    final userCarsAsync = isAuthenticated ? ref.watch(userCarsProvider) : null;
 
     final cars = userCarsAsync?.asData?.value ?? [];
     final hasDefaultCar = cars.any((car) => car.isDefault);
@@ -261,9 +233,7 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
         next.whenData((cars) {
           final defaultCars = cars.where((car) => car.isDefault);
 
-          final vehicleNotifier = ref.read(
-            vehicleProvider.notifier,
-          );
+          final vehicleNotifier = ref.read(vehicleProvider.notifier);
 
           final vehicleState = ref.read(vehicleProvider);
 
@@ -285,12 +255,9 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
 
           // # Skip Same Vehicle
           final isSameVehicle =
-              vehicleState.selectedCarBrand?.id ==
-                  defaultCar.vehicle.brandId &&
-              vehicleState.selectedModel?.id ==
-                  defaultCar.vehicle.modelId &&
-              vehicleState.selectedCarYear?.id ==
-                  defaultCar.vehicle.yearId;
+              vehicleState.selectedCarBrand?.id == defaultCar.vehicle.brandId &&
+              vehicleState.selectedModel?.id == defaultCar.vehicle.modelId &&
+              vehicleState.selectedCarYear?.id == defaultCar.vehicle.yearId;
 
           if (isSameVehicle) return;
 
@@ -355,9 +322,7 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
                       ),
                     )
                   else
-                    _buildCarsSection(
-                      userCarsAsync: userCarsAsync!,
-                    ),
+                    _buildCarsSection(userCarsAsync: userCarsAsync!),
 
                   h16,
 
@@ -384,8 +349,7 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
                   skipLoadingOnRefresh: false,
 
                   loading: () => HomeCategoriesSkeleton(
-                    categoryCount:
-                        categoriesAsync.asData?.value.length ?? 5,
+                    categoryCount: categoriesAsync.asData?.value.length ?? 5,
                   ),
 
                   error: (error, stack) => Center(
@@ -398,9 +362,7 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
                   ),
 
                   data: (categories) => ListView.separated(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
                     scrollDirection: Axis.horizontal,
                     itemCount: categories.length,
                     separatorBuilder: (_, _) => w12,
@@ -444,9 +406,7 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
                   h16,
 
                   SectionHeader(
-                    title: hasDefaultCar
-                        ? 'مناسب لسيارتي'
-                        : 'اقتراحات',
+                    title: hasDefaultCar ? 'مناسب لسيارتي' : 'اقتراحات',
                     onTap: () => context.push('/products'),
                   ),
 
@@ -458,17 +418,11 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
             // # Products Skeleton Loading
             if (productsState.isLoading)
               _buildProductsSkeleton()
-
             // # Products Error
             else if (productsState.errorMessage != null)
               SliverToBoxAdapter(
-                child: Center(
-                  child: Text(
-                    productsState.errorMessage!,
-                  ),
-                ),
+                child: Center(child: Text(productsState.errorMessage!)),
               )
-
             // # Empty Products
             else if (homeProducts.isEmpty)
               const SliverToBoxAdapter(
@@ -479,25 +433,21 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
                   ),
                 ),
               )
-
             // # Products Grid
             else
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 90),
                 sliver: SliverGrid(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final product = homeProducts[index];
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final product = homeProducts[index];
 
-                      return AllProductCardWidget(
-                        product: product,
-                        onTap: () {
-                          context.push('/product/${product.id}');
-                        },
-                      );
-                    },
-                    childCount: homeProducts.length,
-                  ),
+                    return AllProductCardWidget(
+                      product: product,
+                      onTap: () {
+                        context.push('/product/${product.id}');
+                      },
+                    );
+                  }, childCount: homeProducts.length),
                   gridDelegate: _productGridDelegate,
                 ),
               ),

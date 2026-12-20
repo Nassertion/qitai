@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -54,9 +53,7 @@ void main() {
 
         final requestOptions = RequestOptions(
           path: '/products/1',
-          headers: {
-            'Authorization': 'Bearer expired_token',
-          },
+          headers: {'Authorization': 'Bearer expired_token'},
         );
 
         final error = DioException(
@@ -70,9 +67,7 @@ void main() {
 
         interceptor.onError(error, handler);
 
-        await callbackCompleted.future.timeout(
-          const Duration(seconds: 2),
-        );
+        await callbackCompleted.future.timeout(const Duration(seconds: 2));
 
         await Future<void>.delayed(Duration.zero);
 
@@ -95,9 +90,7 @@ void main() {
 
         final handler = MockErrorInterceptorHandler();
 
-        final requestOptions = RequestOptions(
-          path: '/products/1',
-        );
+        final requestOptions = RequestOptions(path: '/products/1');
 
         final error = DioException(
           requestOptions: requestOptions,
@@ -133,9 +126,7 @@ void main() {
         final handler = MockErrorInterceptorHandler();
 
         // This request was sent without credentials.
-        final requestOptions = RequestOptions(
-          path: '/products/1',
-        );
+        final requestOptions = RequestOptions(path: '/products/1');
 
         final error = DioException(
           requestOptions: requestOptions,
@@ -169,9 +160,7 @@ void main() {
 
         final handler = MockErrorInterceptorHandler();
 
-        final requestOptions = RequestOptions(
-          path: '/auth/verify-otp',
-        );
+        final requestOptions = RequestOptions(path: '/auth/verify-otp');
 
         final error = DioException(
           requestOptions: requestOptions,
@@ -191,69 +180,54 @@ void main() {
       },
     );
 
-    test(
-      'does not expire session on HTTP 403',
-      () async {
-        var callbackCalled = false;
+    test('does not expire session on HTTP 403', () async {
+      var callbackCalled = false;
 
-        final interceptor = AuthInterceptor(
-          FakeTokenStorage(accessToken: 'test_token'),
-          onUnauthorized: () async {
-            callbackCalled = true;
-          },
-        );
+      final interceptor = AuthInterceptor(
+        FakeTokenStorage(accessToken: 'test_token'),
+        onUnauthorized: () async {
+          callbackCalled = true;
+        },
+      );
 
-        final handler = MockErrorInterceptorHandler();
+      final handler = MockErrorInterceptorHandler();
 
-        final requestOptions = RequestOptions(
-          path: '/products/1',
-          headers: {
-            'Authorization': 'Bearer test_token',
-          },
-        );
+      final requestOptions = RequestOptions(
+        path: '/products/1',
+        headers: {'Authorization': 'Bearer test_token'},
+      );
 
-        final error = DioException(
+      final error = DioException(
+        requestOptions: requestOptions,
+        response: Response<dynamic>(
           requestOptions: requestOptions,
-          response: Response<dynamic>(
-            requestOptions: requestOptions,
-            statusCode: 403,
-          ),
-          type: DioExceptionType.badResponse,
-        );
+          statusCode: 403,
+        ),
+        type: DioExceptionType.badResponse,
+      );
 
-        interceptor.onError(error, handler);
+      interceptor.onError(error, handler);
 
-        await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
-        expect(callbackCalled, isFalse);
-        verify(() => handler.next(error)).called(1);
-      },
-    );
+      expect(callbackCalled, isFalse);
+      verify(() => handler.next(error)).called(1);
+    });
 
-    test(
-      'should add authorization header when access token exists',
-      () async {
-        final tokenStorage = FakeTokenStorage(
-          accessToken: 'test_token',
-        );
+    test('should add authorization header when access token exists', () async {
+      final tokenStorage = FakeTokenStorage(accessToken: 'test_token');
 
-        final interceptor = AuthInterceptor(tokenStorage);
-        final handler = MockRequestInterceptorHandler();
+      final interceptor = AuthInterceptor(tokenStorage);
+      final handler = MockRequestInterceptorHandler();
 
-        final options = RequestOptions(
-          path: '/orders',
-        );
+      final options = RequestOptions(path: '/orders');
 
-        await interceptor.onRequest(options, handler);
+      await interceptor.onRequest(options, handler);
 
-        expect(
-          options.headers['Authorization'],
-          'Bearer test_token',
-        );
+      expect(options.headers['Authorization'], 'Bearer test_token');
 
-        verify(() => handler.next(options)).called(1);
-      },
-    );
+      verify(() => handler.next(options)).called(1);
+    });
 
     test(
       'should not add authorization header when access token does not exist',
@@ -262,16 +236,11 @@ void main() {
         final interceptor = AuthInterceptor(tokenStorage);
         final handler = MockRequestInterceptorHandler();
 
-        final options = RequestOptions(
-          path: '/orders',
-        );
+        final options = RequestOptions(path: '/orders');
 
         await interceptor.onRequest(options, handler);
 
-        expect(
-          options.headers.containsKey('Authorization'),
-          isFalse,
-        );
+        expect(options.headers.containsKey('Authorization'), isFalse);
 
         verify(() => handler.next(options)).called(1);
       },
@@ -280,23 +249,16 @@ void main() {
     test(
       'should not add authorization header to public auth endpoints',
       () async {
-        final tokenStorage = FakeTokenStorage(
-          accessToken: 'test_token',
-        );
+        final tokenStorage = FakeTokenStorage(accessToken: 'test_token');
 
         final interceptor = AuthInterceptor(tokenStorage);
         final handler = MockRequestInterceptorHandler();
 
-        final options = RequestOptions(
-          path: '/auth/send-otp',
-        );
+        final options = RequestOptions(path: '/auth/send-otp');
 
         await interceptor.onRequest(options, handler);
 
-        expect(
-          options.headers.containsKey('Authorization'),
-          isFalse,
-        );
+        expect(options.headers.containsKey('Authorization'), isFalse);
 
         verify(() => handler.next(options)).called(1);
       },

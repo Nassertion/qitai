@@ -1,4 +1,3 @@
-
 import 'user_car_attribute.dart';
 
 class UserCarVehicle {

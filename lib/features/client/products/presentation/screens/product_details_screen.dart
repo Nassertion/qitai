@@ -27,10 +27,7 @@ class ProductDetailsScreen extends ConsumerWidget {
       bottomNavigationBar: productDetailAsync.when(
         data: (product) => SafeArea(
           top: false,
-          child: AddToCartSection(
-            key: ValueKey(product.id),
-            product: product,
-          ),
+          child: AddToCartSection(key: ValueKey(product.id), product: product),
         ),
         loading: () => const SizedBox.shrink(),
         error: (_, _) => const SizedBox.shrink(),

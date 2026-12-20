@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:qitai/features/client/products/domain/usecases/get_products.dart';
@@ -76,22 +75,16 @@ class SearchNotifier extends _$SearchNotifier {
       return;
     }
 
-    _debounce = Timer(
-      const Duration(milliseconds: 300),
-      () {
-        loadSuggestions(query);
-      },
-    );
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      loadSuggestions(query);
+    });
   }
 
   // # Load Suggestions
   Future<void> loadSuggestions(String query) async {
     final requestId = ++_suggestionsRequestId;
 
-    state = state.copyWith(
-      isSuggestionsLoading: true,
-      clearErrorMessage: true,
-    );
+    state = state.copyWith(isSuggestionsLoading: true, clearErrorMessage: true);
 
     try {
       final suggestions = await getSuggestions(query: query);
@@ -117,10 +110,7 @@ class SearchNotifier extends _$SearchNotifier {
   }
 
   // # Submit Search
-  Future<void> submitSearch({
-    String? customQuery,
-    int? categoryId,
-  }) async {
+  Future<void> submitSearch({String? customQuery, int? categoryId}) async {
     final rawValue = customQuery ?? state.query;
     final value = rawValue.trim().toUpperCase();
 
@@ -137,8 +127,7 @@ class SearchNotifier extends _$SearchNotifier {
     _suggestionsRequestId++;
 
     final hasText = value.isNotEmpty;
-    final hasVehicleFilter =
-        brandId != null || modelId != null || year != null;
+    final hasVehicleFilter = brandId != null || modelId != null || year != null;
 
     // final hasCategoryFilter = finalCategoryId != null;
 
@@ -231,10 +220,7 @@ class SearchNotifier extends _$SearchNotifier {
 
     final nextPage = state.currentPage + 1;
 
-    state = state.copyWith(
-      isLoadingMore: true,
-      clearErrorMessage: true,
-    );
+    state = state.copyWith(isLoadingMore: true, clearErrorMessage: true);
 
     try {
       final isVin = value.isNotEmpty && _isVin(value);
@@ -264,10 +250,7 @@ class SearchNotifier extends _$SearchNotifier {
         return;
       }
 
-      state = state.copyWith(
-        isLoadingMore: false,
-        errorMessage: e.toString(),
-      );
+      state = state.copyWith(isLoadingMore: false, errorMessage: e.toString());
     }
   }
 
@@ -282,10 +265,7 @@ class SearchNotifier extends _$SearchNotifier {
 
   // # VIN Detection
   bool _isVin(String value) {
-    final vinRegex = RegExp(
-      r'^[A-Z0-9]{17}$',
-      caseSensitive: false,
-    );
+    final vinRegex = RegExp(r'^[A-Z0-9]{17}$', caseSensitive: false);
 
     return vinRegex.hasMatch(value);
   }

@@ -11,11 +11,7 @@ void main() {
   late RequestOptions lastRequest;
 
   setUp(() {
-    dio = Dio(
-      BaseOptions(
-        baseUrl: 'https://allqetayy.com/api/v1',
-      ),
-    );
+    dio = Dio(BaseOptions(baseUrl: 'https://allqetayy.com/api/v1'));
 
     dio.interceptors.add(
       InterceptorsWrapper(
@@ -48,18 +44,9 @@ void main() {
             'nickname': 'My Mazda',
             'is_default': true,
             'vin': 'TESTVIN1234567890',
-            'brand': {
-              'id': 6,
-              'name': 'مازدا',
-            },
-            'model': {
-              'id': 56,
-              'name': 'MX-5',
-            },
-            'year': {
-              'id': 555,
-              'year': 2020,
-            },
+            'brand': {'id': 6, 'name': 'مازدا'},
+            'model': {'id': 56, 'name': 'MX-5'},
+            'year': {'id': 555, 'year': 2020},
             'attributes': [],
             'created_at': '2026-11-04T15:07:06.000000Z',
             'updated_at': '2026-11-04T15:07:12.000000Z',
@@ -88,9 +75,7 @@ void main() {
     });
 
     test('returns empty list for empty data', () async {
-      responseBody = {
-        'data': <dynamic>[],
-      };
+      responseBody = {'data': <dynamic>[]};
 
       final cars = await dataSource.getUserCars();
 
@@ -105,18 +90,9 @@ void main() {
             'nickname': null,
             'is_default': false,
             'vin': 'TESTVIN1234567890',
-            'brand': {
-              'id': 1,
-              'name': 'تويوتا',
-            },
-            'model': {
-              'id': 1,
-              'name': 'كامري',
-            },
-            'year': {
-              'id': 8,
-              'year': 2023,
-            },
+            'brand': {'id': 1, 'name': 'تويوتا'},
+            'model': {'id': 1, 'name': 'كامري'},
+            'year': {'id': 8, 'year': 2023},
             'attributes': {
               'engine_capacity': '2.0',
               'transmission': 'أوتوماتيك',
@@ -139,35 +115,31 @@ void main() {
       });
     });
 
-    test(
-      'converts current response into domain entity',
-      () async {
-        responseBody = {
-          'data': [
-            {
-              'id': 26,
-              'nickname': 'My Mazda',
-              'is_default': true,
-              'vin': 'TESTVIN1234567890',
-              'brand': {'id': 6, 'name': 'مازدا'},
-              'model': {'id': 56, 'name': 'MX-5'},
-              'year': {'id': 555, 'year': 2020},
-              'attributes': [],
-            },
-          ],
-        };
+    test('converts current response into domain entity', () async {
+      responseBody = {
+        'data': [
+          {
+            'id': 26,
+            'nickname': 'My Mazda',
+            'is_default': true,
+            'vin': 'TESTVIN1234567890',
+            'brand': {'id': 6, 'name': 'مازدا'},
+            'model': {'id': 56, 'name': 'MX-5'},
+            'year': {'id': 555, 'year': 2020},
+            'attributes': [],
+          },
+        ],
+      };
 
-        final entity =
-            (await dataSource.getUserCars()).single.toEntity();
+      final entity = (await dataSource.getUserCars()).single.toEntity();
 
-        expect(entity.id, 26);
-        expect(entity.isDefault, isTrue);
-        expect(entity.vehicle.brandId, 6);
-        expect(entity.vehicle.modelId, 56);
-        expect(entity.vehicle.yearId, 555);
-        expect(entity.vehicleId, isNull);
-      },
-    );
+      expect(entity.id, 26);
+      expect(entity.isDefault, isTrue);
+      expect(entity.vehicle.brandId, 6);
+      expect(entity.vehicle.modelId, 56);
+      expect(entity.vehicle.yearId, 555);
+      expect(entity.vehicleId, isNull);
+    });
   });
 
   group('updateUserCar', () {
@@ -189,10 +161,7 @@ void main() {
                 key: 'engine_capacity',
                 value: '2.0',
               ),
-              UserCarRequestAttributeModel(
-                key: 'transmission',
-                value: 'عادي',
-              ),
+              UserCarRequestAttributeModel(key: 'transmission', value: 'عادي'),
             ],
           ),
         );
@@ -207,21 +176,12 @@ void main() {
           'vin': 'SHUNGA254D7853000',
           'nickname': 'my car',
           'attributes': [
-            {
-              'key': 'engine_capacity',
-              'value': '2.0',
-            },
-            {
-              'key': 'transmission',
-              'value': 'عادي',
-            },
+            {'key': 'engine_capacity', 'value': '2.0'},
+            {'key': 'transmission', 'value': 'عادي'},
           ],
         });
 
-        expect(
-          (lastRequest.data as Map).containsKey('is_default'),
-          false,
-        );
+        expect((lastRequest.data as Map).containsKey('is_default'), false);
       },
     );
 
@@ -240,15 +200,9 @@ void main() {
         ),
       );
 
-      expect(
-        (lastRequest.data as Map)['attributes'],
-        isEmpty,
-      );
+      expect((lastRequest.data as Map)['attributes'], isEmpty);
 
-      expect(
-        (lastRequest.data as Map)['attributes'],
-        isA<List>(),
-      );
+      expect((lastRequest.data as Map)['attributes'], isA<List>());
     });
   });
 }

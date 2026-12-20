@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -30,10 +29,7 @@ void main() {
     expect(await storage.rotateToken(), 'token-2');
     expect(await storage.getOrCreateToken(), 'token-2');
 
-    expect(
-      await preferences.getString('cart_guest_token'),
-      'token-2',
-    );
+    expect(await preferences.getString('cart_guest_token'), 'token-2');
   });
 
   test('new instance reads the rotated token', () async {
@@ -52,10 +48,7 @@ void main() {
       tokenGenerator: () => 'unexpected-token',
     );
 
-    expect(
-      await secondStorage.getOrCreateToken(),
-      'token-2',
-    );
+    expect(await secondStorage.getOrCreateToken(), 'token-2');
   });
 
   test('rotation waits for initial token creation', () async {
@@ -91,9 +84,6 @@ void main() {
 
     expect(results, ['token-2', 'token-3']);
     expect(await storage.getOrCreateToken(), 'token-3');
-    expect(
-      await preferences.getString('cart_guest_token'),
-      'token-3',
-    );
+    expect(await preferences.getString('cart_guest_token'), 'token-3');
   });
 }
