@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -84,7 +85,8 @@ class UserCarCard extends StatelessWidget {
                       _title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.semiBoldCaption.copyWith(
+                      style:
+                          AppTextStyles.semiBoldCaption.copyWith(
                         color: AppColors.primaryText,
                       ),
                     ),
@@ -93,7 +95,8 @@ class UserCarCard extends StatelessWidget {
                       'الشاصي (VIN): ${car.vehicle.vin}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.regularOverline.copyWith(
+                      style:
+                          AppTextStyles.regularOverline.copyWith(
                         color: AppColors.secondaryText,
                       ),
                     ),
@@ -101,7 +104,8 @@ class UserCarCard extends StatelessWidget {
                     Wrap(
                       spacing: 16,
                       runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+                      crossAxisAlignment:
+                          WrapCrossAlignment.center,
                       children: [
                         if (transmission != null)
                           _AttributeChip(
@@ -111,7 +115,8 @@ class UserCarCard extends StatelessWidget {
                           ),
                         if (engine != null)
                           _AttributeChip(
-                            icon: 'assets/icons/vehicles/engine.svg',
+                            icon:
+                                'assets/icons/vehicles/engine.svg',
                             text: '${engine}L',
                           ),
                       ],
@@ -123,13 +128,18 @@ class UserCarCard extends StatelessWidget {
           ),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 12),
-            child: Divider(height: 1, color: AppColors.border),
+            child: Divider(
+              height: 1,
+              color: AppColors.border,
+            ),
           ),
           Row(
             children: [
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: (isDefault || isSettingDefault || isDeleting)
+                onTap: (isDefault ||
+                        isSettingDefault ||
+                        isDeleting)
                     ? null
                     : onSetDefault,
                 child: Row(
@@ -144,7 +154,8 @@ class UserCarCard extends StatelessWidget {
                       isDefault
                           ? 'سيارتي الافتراضية'
                           : 'تعيين كسيارتي الافتراضية',
-                      style: AppTextStyles.mediumCaption.copyWith(
+                      style:
+                          AppTextStyles.mediumCaption.copyWith(
                         color: AppColors.primaryText,
                       ),
                     ),
@@ -154,9 +165,20 @@ class UserCarCard extends StatelessWidget {
               const Spacer(),
               IconButton(
                 tooltip: 'تعديل السيارة',
-                onPressed: (isDeleting || isSettingDefault) ? null : onEdit,
-                icon: const Icon(Icons.edit_outlined, size: 20),
-                color: AppColors.actionText,
+                onPressed: (isDeleting || isSettingDefault)
+                    ? null
+                    : onEdit,
+                icon: SvgPicture.asset(
+                  'assets/icons/vehicles/edit-car.svg',
+                  width: 44,
+                  height: 44,
+                ),
+                iconSize: 44,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(
+                  minWidth: 44,
+                  minHeight: 44,
+                ),
               ),
               isDeleting
                   ? const CustomLoading()
@@ -185,7 +207,10 @@ class UserCarCard extends StatelessWidget {
 }
 
 class _AttributeChip extends StatelessWidget {
-  const _AttributeChip({required this.icon, required this.text});
+  const _AttributeChip({
+    required this.icon,
+    required this.text,
+  });
 
   final String icon;
   final String text;
@@ -195,7 +220,11 @@ class _AttributeChip extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SvgPicture.asset(icon, width: 19, height: 19),
+        SvgPicture.asset(
+          icon,
+          width: 19,
+          height: 19,
+        ),
         w4,
         Text(
           text,
@@ -209,7 +238,10 @@ class _AttributeChip extends StatelessWidget {
 }
 
 class _DefaultRadio extends StatelessWidget {
-  const _DefaultRadio({required this.isSelected, required this.isLoading});
+  const _DefaultRadio({
+    required this.isSelected,
+    required this.isLoading,
+  });
 
   final bool isSelected;
   final bool isLoading;
@@ -222,10 +254,15 @@ class _DefaultRadio extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: isSelected ? AppColors.actionText : AppColors.inputFieldAndCards,
+        color: isSelected
+            ? AppColors.actionText
+            : AppColors.inputFieldAndCards,
         border: isSelected
             ? null
-            : Border.all(color: AppColors.border, width: 1),
+            : Border.all(
+                color: AppColors.border,
+                width: 1,
+              ),
       ),
       child: isLoading
           ? const SizedBox(
@@ -237,8 +274,12 @@ class _DefaultRadio extends StatelessWidget {
               ),
             )
           : isSelected
-          ? const Icon(Icons.check, size: 18, color: AppColors.whiteText)
-          : null,
+              ? SvgPicture.asset(
+                  'assets/icons/vehicles/default-car.svg',
+                  width: 24,
+                  height: 24,
+                )
+              : null,
     );
   }
 }

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -40,7 +41,9 @@ class CartSuccessNotice {
         elevation: 0,
         padding: EdgeInsets.zero,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
         duration: const Duration(seconds: 3),
         content: SizedBox(
           height: 52,
@@ -48,12 +51,12 @@ class CartSuccessNotice {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                Icon(
-                  isWarning ? Icons.error_outline : Icons.check_circle_outline,
-                  size: 20,
-                  color: isWarning
-                      ? const Color(0xFFFFC107)
-                      : AppColors.successText,
+                SvgPicture.asset(
+                  isWarning
+                      ? 'assets/icons/status/stock-warning.svg'
+                      : 'assets/icons/status/success.svg',
+                  width: 20,
+                  height: 20,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -66,7 +69,8 @@ class CartSuccessNotice {
                           message,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.regularOverline.copyWith(
+                          style:
+                              AppTextStyles.regularOverline.copyWith(
                             color: AppColors.whiteText,
                           ),
                         ),
