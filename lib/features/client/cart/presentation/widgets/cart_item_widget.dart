@@ -15,6 +15,7 @@ class CartItemWidget extends StatefulWidget {
     required this.onDelete,
     this.isUpdating = false,
     this.enableMutations = true,
+    this.showDeleteActions = false,
   });
 
   final LocalCartItem item;
@@ -23,6 +24,9 @@ class CartItemWidget extends StatefulWidget {
   final Future<void> Function() onDelete;
   final bool isUpdating;
   final bool enableMutations;
+
+  /// Reveals the delete action when cart edit mode is active.
+  final bool showDeleteActions;
 
   @override
   State<CartItemWidget> createState() => _CartItemWidgetState();
@@ -34,6 +38,20 @@ class _CartItemWidgetState extends State<CartItemWidget> {
 
   bool _isRevealed = false;
   double _dragDistance = 0;
+
+  bool get _showDelete =>
+      widget.showDeleteActions || _isRevealed;
+
+  @override
+  void didUpdateWidget(covariant CartItemWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.showDeleteActions != widget.showDeleteActions) {
+      // Avoid leaving an item open when exiting edit mode.
+      _isRevealed = false;
+      _dragDistance = 0;
+    }
+  }
 
   void _openDelete() {
     if (widget.isUpdating || !widget.enableMutations) return;
@@ -52,13 +70,19 @@ class _CartItemWidgetState extends State<CartItemWidget> {
   }
 
   void _handleDragUpdate(DragUpdateDetails details) {
-    if (widget.isUpdating || !widget.enableMutations) return;
+    if (widget.isUpdating ||
+        !widget.enableMutations ||
+        widget.showDeleteActions) {
+      return;
+    }
 
     _dragDistance += details.delta.dx;
   }
 
   void _handleDragEnd(DragEndDetails details) {
-    if (widget.isUpdating || !widget.enableMutations) {
+    if (widget.isUpdating ||
+        !widget.enableMutations ||
+        widget.showDeleteActions) {
       _dragDistance = 0;
       return;
     }
@@ -90,16 +114,19 @@ class _CartItemWidgetState extends State<CartItemWidget> {
                     color: AppColors.image,
                     alignment: Alignment.center,
                     child: Material(
-                      color: AppColors.errorText.withValues(alpha: 0.08),
+                      color: AppColors.errorText.withValues(
+                        alpha: 0.08,
+                      ),
                       borderRadius: BorderRadius.circular(12),
                       child: InkWell(
                         key: const ValueKey('cart-confirm-delete'),
-                        onTap: widget.isUpdating || !widget.enableMutations
+                        onTap: widget.isUpdating
                             ? null
                             : () async {
                                 await widget.onDelete();
 
-                                if (mounted) {
+                                if (mounted &&
+                                    !widget.showDeleteActions) {
                                   _closeDelete();
                                 }
                               },
@@ -122,7 +149,7 @@ class _CartItemWidgetState extends State<CartItemWidget> {
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOutCubic,
               transform: Matrix4.translationValues(
-                _isRevealed ? _revealWidth : 0,
+                _showDelete ? _revealWidth : 0,
                 0,
                 0,
               ),
@@ -136,7 +163,8 @@ class _CartItemWidgetState extends State<CartItemWidget> {
                   padding: const EdgeInsets.all(16),
                   child: _CartItemContent(
                     item: widget.item,
-                    isUpdating: widget.isUpdating || !widget.enableMutations,
+                    isUpdating: widget.isUpdating ||
+                        !widget.enableMutations,
                     enableMutations: widget.enableMutations,
                     onIncrement: widget.onIncrement,
                     onDecrement: widget.onDecrement,
@@ -173,7 +201,10 @@ class _CartItemContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        _ProductImage(imageUrl: item.imageUrl, quality: item.quality),
+        _ProductImage(
+          imageUrl: item.imageUrl,
+          quality: item.quality,
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: SizedBox(
@@ -192,7 +223,8 @@ class _CartItemContent extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.right,
-                            style: AppTextStyles.semiBoldOverline.copyWith(
+                            style:
+                                AppTextStyles.semiBoldOverline.copyWith(
                               color: AppColors.primaryText,
                             ),
                           ),
@@ -200,7 +232,7 @@ class _CartItemContent extends StatelessWidget {
                         const SizedBox(width: 8),
                         if (enableMutations)
                           InkWell(
-                            onTap: onRevealDelete,
+                            onTap: isUpdating ? null : onRevealDelete,
                             child: const SizedBox(
                               width: 16,
                               height: 20,
@@ -250,7 +282,10 @@ class _CartItemContent extends StatelessWidget {
 }
 
 class _ProductImage extends StatelessWidget {
-  const _ProductImage({required this.imageUrl, required this.quality});
+  const _ProductImage({
+    required this.imageUrl,
+    required this.quality,
+  });
 
   final String? imageUrl;
   final String quality;
@@ -288,7 +323,10 @@ class _ProductImage extends StatelessWidget {
             Positioned(
               top: 4,
               right: 4,
-              child: ProductQualityBadge(quality: quality, compact: true),
+              child: ProductQualityBadge(
+                quality: quality,
+                compact: true,
+              ),
             ),
         ],
       ),
@@ -343,7 +381,9 @@ class _QuantityControls extends StatelessWidget {
       children: [
         _QuantityButton(
           increment: false,
-          onPressed: isUpdating || quantity <= 1 ? null : onDecrement,
+          onPressed: isUpdating || quantity <= 1
+              ? null
+              : onDecrement,
         ),
         const SizedBox(width: 8),
         SizedBox(
@@ -367,7 +407,10 @@ class _QuantityControls extends StatelessWidget {
 }
 
 class _QuantityButton extends StatelessWidget {
-  const _QuantityButton({required this.increment, required this.onPressed});
+  const _QuantityButton({
+    required this.increment,
+    required this.onPressed,
+  });
 
   final bool increment;
   final VoidCallback? onPressed;
@@ -380,8 +423,8 @@ class _QuantityButton extends StatelessWidget {
       color: disabled
           ? AppColors.border
           : increment
-          ? AppColors.primaryButton
-          : AppColors.errorText.withValues(alpha: 0.08),
+              ? AppColors.primaryButton
+              : AppColors.errorText.withValues(alpha: 0.08),
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onPressed,
@@ -401,8 +444,8 @@ class _QuantityButton extends StatelessWidget {
             color: disabled
                 ? AppColors.secondaryText
                 : increment
-                ? AppColors.whiteText
-                : AppColors.errorText,
+                    ? AppColors.whiteText
+                    : AppColors.errorText,
           ),
         ),
       ),

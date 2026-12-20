@@ -17,7 +17,10 @@ import 'package:qitai/features/client/cart/presentation/widgets/cart_item_widget
 import 'package:qitai/features/client/cart/presentation/widgets/cart_success_notice.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
-  const CartScreen({super.key, this.showBackButton = false});
+  const CartScreen({
+    super.key,
+    this.showBackButton = false,
+  });
 
   final bool showBackButton;
 
@@ -27,6 +30,15 @@ class CartScreen extends ConsumerStatefulWidget {
 
 class _CartScreenState extends ConsumerState<CartScreen> {
   bool _isMutating = false;
+  bool _isEditMode = false;
+
+  void _toggleEditMode() {
+    if (_isMutating) return;
+
+    setState(() {
+      _isEditMode = !_isEditMode;
+    });
+  }
 
   void _goBack() {
     if (context.canPop()) {
@@ -36,7 +48,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     }
   }
 
-  Future<void> _runMutation(Future<void> Function() operation) async {
+  Future<void> _runMutation(
+    Future<void> Function() operation,
+  ) async {
     if (_isMutating) return;
 
     setState(() => _isMutating = true);
@@ -46,7 +60,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تعذر تحديث السلة، حاول مرة أخرى')),
+          const SnackBar(
+            content: Text(
+              'تعذر تحديث السلة، حاول مرة أخرى',
+            ),
+          ),
         );
       }
     } finally {
@@ -56,7 +74,12 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     }
   }
 
-  Future<void> _deleteItem(int cartItemId, bool isAuthenticated) async {
+  Future<void> _deleteItem(
+    int cartItemId,
+    bool isAuthenticated,
+  ) async {
+    if (_isMutating) return;
+
     final confirmed = await ConfirmationDialog.show(
       context: context,
       title: 'حذف المنتج',
@@ -66,41 +89,31 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
     if (confirmed != true ||
         !mounted ||
-        (ref.read(authProvider) is Authenticated) != isAuthenticated) {
+        (ref.read(authProvider) is Authenticated) !=
+            isAuthenticated) {
       return;
     }
 
     await _runMutation(
       () => ref
-          .read(remoteCartProvider(isAuthenticated).notifier)
+          .read(
+            remoteCartProvider(isAuthenticated).notifier,
+          )
           .deleteItem(cartItemId: cartItemId),
-    );
-  }
-
-  Future<void> _clearCart(bool isAuthenticated) async {
-    final confirmed = await ConfirmationDialog.show(
-      context: context,
-      title: 'تفريغ السلة',
-      message: 'هل تريد حذف جميع المنتجات من السلة؟',
-      confirmText: 'تفريغ',
-    );
-
-    if (confirmed != true ||
-        !mounted ||
-        (ref.read(authProvider) is Authenticated) != isAuthenticated) {
-      return;
-    }
-
-    await _runMutation(
-      () => ref.read(remoteCartProvider(isAuthenticated).notifier).clearCart(),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final isAuthenticated = ref.watch(authProvider) is Authenticated;
+    final isAuthenticated =
+        ref.watch(authProvider) is Authenticated;
 
-    final cartAsync = ref.watch(remoteCartProvider(isAuthenticated));
+    final cartAsync = ref.watch(
+      remoteCartProvider(isAuthenticated),
+    );
+
+    final hasItems =
+        cartAsync.asData?.value.items.isNotEmpty ?? false;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
@@ -113,26 +126,44 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 icon: const Icon(Icons.arrow_back),
               )
             : null,
-        action: cartAsync.hasValue && cartAsync.requireValue.items.isNotEmpty
-            ? IconButton(
-                tooltip: 'تفريغ السلة',
-                onPressed: _isMutating
-                    ? null
-                    : () => _clearCart(isAuthenticated),
-                icon: const Icon(Icons.delete_sweep_outlined),
-              )
-            : null,
+        action: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              tooltip: 'البحث عن منتجات',
+              onPressed: () => context.push('/search'),
+              icon: const Icon(Icons.search),
+            ),
+            if (hasItems)
+              IconButton(
+                tooltip:
+                    _isEditMode ? 'إنهاء التعديل' : 'تعديل السلة',
+                onPressed:
+                    _isMutating ? null : _toggleEditMode,
+                icon: Icon(
+                  _isEditMode
+                      ? Icons.check
+                      : Icons.edit_outlined,
+                ),
+              ),
+          ],
+        ),
       ),
       body: cartAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(
+          child: CircularProgressIndicator(),
+        ),
         error: (_, _) => Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('تعذر تحميل السلة، حاول مرة أخرى'),
+              const Text(
+                'تعذر تحميل السلة، حاول مرة أخرى',
+              ),
               TextButton(
-                onPressed: () =>
-                    ref.invalidate(remoteCartProvider(isAuthenticated)),
+                onPressed: () => ref.invalidate(
+                  remoteCartProvider(isAuthenticated),
+                ),
                 child: const Text('إعادة المحاولة'),
               ),
             ],
@@ -151,11 +182,39 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
           return Column(
             children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  16,
+                  12,
+                  16,
+                  12,
+                ),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Text.rich(
+                    TextSpan(
+                      text: 'عدد المنتجات في السلة ',
+                      children: [
+                        TextSpan(
+                          text: '(${cart.items.length})',
+                          style: const TextStyle(
+                            color: AppColors.actionText,
+                          ),
+                        ),
+                      ],
+                    ),
+                    style: AppTextStyles.semiBoldBody.copyWith(
+                      color: AppColors.primaryText,
+                    ),
+                  ),
+                ),
+              ),
               Expanded(
                 child: ListView.separated(
                   padding: EdgeInsets.zero,
                   itemCount: cart.items.length,
-                  separatorBuilder: (_, _) => const Divider(
+                  separatorBuilder: (_, _) =>
+                      const Divider(
                     height: 1,
                     thickness: 1,
                     color: AppColors.border,
@@ -177,18 +236,22 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                     return CartItemWidget(
                       key: ValueKey(item.id),
                       item: displayItem,
-                      enableMutations: true,
+                      showDeleteActions: _isEditMode,
                       isUpdating: _isMutating,
+                      enableMutations: true,
                       onIncrement: () {
                         if (item.quantity >= item.stock) {
-                          CartSuccessNotice.showStockUnavailable(context);
+                          CartSuccessNotice
+                              .showStockUnavailable(context);
                           return;
                         }
 
                         _runMutation(
                           () => ref
                               .read(
-                                remoteCartProvider(isAuthenticated).notifier,
+                                remoteCartProvider(
+                                  isAuthenticated,
+                                ).notifier,
                               )
                               .updateItem(
                                 cartItemId: item.id,
@@ -198,15 +261,14 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                         );
                       },
                       onDecrement: () {
-                        if (item.quantity <= 1) {
-                          _deleteItem(item.id, isAuthenticated);
-                          return;
-                        }
+                        if (item.quantity <= 1) return;
 
                         _runMutation(
                           () => ref
                               .read(
-                                remoteCartProvider(isAuthenticated).notifier,
+                                remoteCartProvider(
+                                  isAuthenticated,
+                                ).notifier,
                               )
                               .updateItem(
                                 cartItemId: item.id,
@@ -215,12 +277,17 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                               ),
                         );
                       },
-                      onDelete: () => _deleteItem(item.id, isAuthenticated),
+                      onDelete: () => _deleteItem(
+                        item.id,
+                        isAuthenticated,
+                      ),
                     );
                   },
                 ),
               ),
-              _CartSubtotalBar(subtotal: cart.subtotal),
+              _CartSubtotalBar(
+                subtotal: cart.subtotal,
+              ),
             ],
           );
         },
@@ -230,7 +297,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 }
 
 class _CartSubtotalBar extends StatelessWidget {
-  const _CartSubtotalBar({required this.subtotal});
+  const _CartSubtotalBar({
+    required this.subtotal,
+  });
 
   final int subtotal;
 
@@ -240,9 +309,18 @@ class _CartSubtotalBar extends StatelessWidget {
       width: double.infinity,
       decoration: const BoxDecoration(
         color: AppColors.backgroundColor,
-        border: Border(top: BorderSide(color: AppColors.border)),
+        border: Border(
+          top: BorderSide(
+            color: AppColors.border,
+          ),
+        ),
       ),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: const EdgeInsets.fromLTRB(
+        16,
+        12,
+        16,
+        8,
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -272,7 +350,9 @@ class _CartSubtotalBar extends StatelessWidget {
           ),
           Flexible(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 165),
+              constraints: const BoxConstraints(
+                maxWidth: 165,
+              ),
               child: SizedBox(
                 width: double.infinity,
                 height: 50,
@@ -280,10 +360,16 @@ class _CartSubtotalBar extends StatelessWidget {
                   onPressed: null,
                   style: ElevatedButton.styleFrom(
                     elevation: 0,
-                    backgroundColor: AppColors.primaryButton,
-                    disabledBackgroundColor: AppColors.primaryButton,
-                    disabledForegroundColor: AppColors.whiteText,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    backgroundColor:
+                        AppColors.primaryButton,
+                    disabledBackgroundColor:
+                        AppColors.primaryButton,
+                    disabledForegroundColor:
+                        AppColors.whiteText,
+                    padding:
+                        const EdgeInsets.symmetric(
+                      horizontal: 12,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
