@@ -1,3 +1,4 @@
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,6 +16,7 @@ class FakeCartRepository implements CartRepository {
   int addCalls = 0;
   bool failNextAdd = false;
   bool failNextUpdate = false;
+  bool failNextDelete = false;
   int updateCalls = 0;
   int deleteCalls = 0;
   int clearCalls = 0;
@@ -99,6 +101,12 @@ class FakeCartRepository implements CartRepository {
   }) async {
     deleteCalls++;
     lastCartItemId = cartItemId;
+
+    if (failNextDelete) {
+      failNextDelete = false;
+      throw StateError('Failed to delete');
+    }
+
     serverCart = emptyCart;
     return serverCart!;
   }
@@ -298,6 +306,45 @@ void main() {
         container.read(remoteCartProvider(false)).requireValue.items,
         isEmpty,
       );
+    });
+
+    test('failed delete preserves item and subtotal', () async {
+      final notifier = container.read(remoteCartProvider(false).notifier);
+
+      await notifier.addItem(productId: 3, quantity: 1);
+      repository.failNextDelete = true;
+
+      await expectLater(
+        notifier.deleteItem(cartItemId: 5),
+        throwsStateError,
+      );
+
+      final cart = container.read(remoteCartProvider(false)).requireValue;
+
+      expect(repository.deleteCalls, 1);
+      expect(cart.items.single.id, 5);
+      expect(cart.items.single.quantity, 1);
+      expect(cart.subtotal, 120);
+    });
+
+    test('delete can retry successfully after failure', () async {
+      final notifier = container.read(remoteCartProvider(false).notifier);
+
+      await notifier.addItem(productId: 3, quantity: 1);
+      repository.failNextDelete = true;
+
+      await expectLater(
+        notifier.deleteItem(cartItemId: 5),
+        throwsStateError,
+      );
+
+      await notifier.deleteItem(cartItemId: 5);
+
+      final cart = container.read(remoteCartProvider(false)).requireValue;
+
+      expect(repository.deleteCalls, 2);
+      expect(cart.items, isEmpty);
+      expect(cart.subtotal, 0);
     });
 
     test('clearCart removes all products', () async {
